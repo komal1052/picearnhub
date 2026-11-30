@@ -127,7 +127,7 @@ export default function FAQPage() {
             <p className="text-xs text-purple-100">{dict.pages.faq.ctaDesc}</p>
           </div>
           <a
-            href="https://wa.me/8801700000000"
+            href="https://wa.me/8801935661052"
             target="_blank"
             rel="noopener noreferrer"
             className="px-6 py-2.5 rounded-full bg-brand-gold text-brand-text font-black text-xs hover:bg-amber-400 transition-colors shrink-0"

@@ -83,9 +83,10 @@ export default function RootLayout({
         "name": "PicEarnHub",
         "url": siteUrl,
         "logo": `${siteUrl}/logo.png`,
-        "sameAs": ["https://wa.me/8801700000000"],
+        "sameAs": ["https://wa.me/8801935661052"],
         "contactPoint": {
           "@type": "ContactPoint",
+          "telephone": "+8801935661052",
           "email": "picearnhub@gmail.com",
           "contactType": "Customer Support",
           "areaServed": "BD",

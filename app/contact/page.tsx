@@ -73,7 +73,7 @@ export default function ContactPage() {
             </h2>
 
             <a
-              href="https://wa.me/8801700000000"
+              href="https://wa.me/8801935661052"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors"
@@ -85,6 +85,7 @@ export default function ContactPage() {
                 <span className="text-xs font-bold text-emerald-900 block">
                   {dict.pages.contact.whatsappLabel}
                 </span>
+                <span className="text-[11px] text-emerald-800 font-mono block">+8801935661052</span>
                 <span className="text-[11px] text-emerald-700">{dict.pages.contact.whatsappDesc}</span>
               </div>
             </a>
