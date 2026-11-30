@@ -325,6 +325,8 @@ export const en = {
       accessDeniedTitle: "Admin Access Required",
       accessDeniedDesc: "Please sign in with an administrator account to manage platform operations.",
       tabContests: "Manage Contests",
+      tabPhotos: "Photo Moderation",
+      tabUsers: "Users & Creators",
       tabPayouts: "Withdrawal Requests",
       tabNotices: "Live Notices",
       tabProofs: "Payment Proofs",

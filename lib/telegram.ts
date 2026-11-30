@@ -85,3 +85,41 @@ export async function notifyContestWinnerAlert(data: {
 
   await sendTelegramAlert(message);
 }
+
+function escapeHtml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+export async function notifyContactAlert(data: {
+  name: string;
+  contact: string;
+  message: string;
+}) {
+  const html = `
+📩 <b>NEW CONTACT / SUPPORT MESSAGE</b>
+
+👤 <b>Name:</b> ${escapeHtml(data.name)}
+📞 <b>Contact:</b> <code>${escapeHtml(data.contact)}</code>
+💬 <b>Message:</b>
+${escapeHtml(data.message)}
+  `.trim();
+
+  await sendTelegramAlert(html);
+}
+
+export async function notifyPasswordResetAlert(data: {
+  email: string;
+  resetUrl: string;
+}) {
+  const html = `
+🔐 <b>PASSWORD RESET REQUESTED</b>
+
+📧 <b>Email:</b> <code>${escapeHtml(data.email)}</code>
+🔗 <b>Reset Link (15m valid):</b> ${escapeHtml(data.resetUrl)}
+  `.trim();
+
+  await sendTelegramAlert(html);
+}

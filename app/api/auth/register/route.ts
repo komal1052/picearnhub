@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { hashPassword } from "@/lib/password";
 
 export async function POST(req: NextRequest) {
   try {
@@ -36,7 +37,7 @@ export async function POST(req: NextRequest) {
         data: {
           name: String(name).trim(),
           email: cleanEmail,
-          password: String(password),
+          password: hashPassword(String(password)),
           referredById: referrerId,
         },
         select: {

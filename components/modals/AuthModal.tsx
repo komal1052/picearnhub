@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { X, Sparkles } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -12,7 +13,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalProps) {
-  const { dict } = useLanguage();
+  const { lang, dict } = useLanguage();
   const [mode, setMode] = useState<"LOGIN" | "REGISTER">("REGISTER");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -145,9 +146,20 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
           </div>
 
           <div>
-            <label className="text-[11px] font-bold text-brand-muted block mb-1">
-              {dict.modals.auth.passwordLabel}
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-[11px] font-bold text-brand-muted">
+                {dict.modals.auth.passwordLabel}
+              </label>
+              {mode === "LOGIN" && (
+                <Link
+                  href="/login"
+                  onClick={onClose}
+                  className="text-[11px] font-bold text-brand-purple hover:underline"
+                >
+                  {lang === "bn" ? "পাসওয়ার্ড ভুলে গেছেন?" : "Forgot password?"}
+                </Link>
+              )}
+            </div>
             <input
               type="password"
               required

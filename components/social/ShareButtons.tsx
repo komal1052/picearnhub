@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MessageCircle, Facebook, Send, Copy, Check, Share2 } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 
@@ -13,11 +13,15 @@ interface ShareButtonsProps {
 export default function ShareButtons({ photoId, photoTitle }: ShareButtonsProps) {
   const { lang, dict } = useLanguage();
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState("https://picearnhub.vercel.app");
 
-  const shareUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/photos/${photoId}`
-      : `https://picearnhub.vercel.app/photos/${photoId}`;
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
+  const shareUrl = `${origin}/photos/${photoId}`;
 
   const shareMessage =
     lang === "bn"

@@ -407,7 +407,7 @@ export default function SiteHeader({
                       }}
                       className={baseCls}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <Icon className="w-3.5 h-3.5 hidden lg:inline shrink-0" />
                       <span>{item.label}</span>
                     </button>
                   );
@@ -424,7 +424,7 @@ export default function SiteHeader({
                       }}
                       className={baseCls}
                     >
-                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <Icon className="w-3.5 h-3.5 hidden lg:inline shrink-0" />
                       <span>{item.label}</span>
                     </button>
                   );
@@ -432,7 +432,7 @@ export default function SiteHeader({
 
                 return (
                   <Link key={item.id} href={item.href} className={baseCls}>
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                    <Icon className="w-3.5 h-3.5 hidden lg:inline shrink-0" />
                     <span>{item.label}</span>
                   </Link>
                 );

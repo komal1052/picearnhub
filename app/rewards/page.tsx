@@ -42,12 +42,17 @@ export default function RewardsPage() {
     else if (status === "unauthenticated") setUser(null);
   }, [status, loadRewards]);
 
+  const [origin, setOrigin] = useState("https://picearnhub.vercel.app");
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
   const points = pointsOverride !== undefined ? pointsOverride : user?.pointsBalance ?? 0;
   const referralCode = user?.referralCode || "";
-  const referralUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}/login${referralCode ? `?ref=${referralCode}` : ""}`
-      : `https://picearnhub.vercel.app/login${referralCode ? `?ref=${referralCode}` : ""}`;
+  const referralUrl = `${origin}/login${referralCode ? `?ref=${referralCode}` : ""}`;
 
   const handleDailyClaim = async () => {
     if (!user || claimed || loading) return;

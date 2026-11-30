@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+import { verifyPassword } from "@/lib/password";
 
 const providers: any[] = [
   Credentials({
@@ -28,7 +29,7 @@ const providers: any[] = [
         },
       });
 
-      if (!user || !user.password || user.password !== password) {
+      if (!user || !verifyPassword(password, user.password)) {
         return null;
       }
 

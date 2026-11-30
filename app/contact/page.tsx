@@ -1,17 +1,47 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Mail, MessageCircle, MapPin, Send } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, MapPin, Send, CheckCircle2 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { useLanguage } from "@/components/LanguageProvider";
 
 export default function ContactPage() {
   const { dict } = useLanguage();
+  const [name, setName] = useState("");
+  const [contact, setContact] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert(dict.pages.contact.sentAlert);
+    setSending(true);
+    setErrorMsg(null);
+    setSent(false);
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, contact, message }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setSent(true);
+        setName("");
+        setContact("");
+        setMessage("");
+      } else {
+        setErrorMsg(data.error || dict.common.networkError);
+      }
+    } catch {
+      setErrorMsg(dict.common.networkError);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -91,6 +121,20 @@ export default function ContactPage() {
             <h2 className="text-base font-bold text-brand-text border-b border-brand-border pb-3">
               {dict.pages.contact.formTitle}
             </h2>
+
+            {sent && (
+              <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-brand-green shrink-0" />
+                <span>{dict.pages.contact.sentAlert}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                {errorMsg}
+              </div>
+            )}
+
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div>
                 <label className="text-[11px] font-bold text-brand-muted block mb-1">
@@ -99,6 +143,8 @@ export default function ContactPage() {
                 <input
                   type="text"
                   required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
                   className="w-full bg-brand-bg border border-brand-border rounded-xl px-3.5 py-2 text-xs text-brand-text"
                 />
               </div>
@@ -110,6 +156,8 @@ export default function ContactPage() {
                 <input
                   type="text"
                   required
+                  value={contact}
+                  onChange={(e) => setContact(e.target.value)}
                   className="w-full bg-brand-bg border border-brand-border rounded-xl px-3.5 py-2 text-xs text-brand-text font-mono"
                 />
               </div>
@@ -121,16 +169,19 @@ export default function ContactPage() {
                 <textarea
                   rows={4}
                   required
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   className="w-full bg-brand-bg border border-brand-border rounded-xl p-3 text-xs text-brand-text resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 rounded-full bg-brand-purple hover:bg-brand-deep text-white font-bold text-xs flex items-center justify-center gap-1.5"
+                disabled={sending}
+                className="w-full py-2.5 rounded-full bg-brand-purple hover:bg-brand-deep disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{dict.pages.contact.sendBtn}</span>
+                <span>{sending ? dict.common.loading : dict.pages.contact.sendBtn}</span>
               </button>
             </form>
           </div>

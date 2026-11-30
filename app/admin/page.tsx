@@ -18,6 +18,9 @@ import {
   Calendar,
   Sparkles,
   ShieldAlert,
+  Camera,
+  Users,
+  Trash2,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
@@ -29,7 +32,9 @@ export default function AdminDashboard() {
   const { data: session, status } = useSession();
   const isAdmin = (session?.user as any)?.role === "ADMIN";
 
-  const [activeTab, setActiveTab] = useState<"CONTESTS" | "PAYOUTS" | "NOTICES" | "PROOFS">("CONTESTS");
+  const [activeTab, setActiveTab] = useState<
+    "CONTESTS" | "PHOTOS" | "USERS" | "PAYOUTS" | "NOTICES" | "PROOFS"
+  >("CONTESTS");
 
   const [noticeTitle, setNoticeTitle] = useState("");
   const [noticeTag, setNoticeTag] = useState("PAYOUT");
@@ -53,6 +58,8 @@ export default function AdminDashboard() {
   const [activeContests, setActiveContests] = useState<any[]>([]);
 
   const [payouts, setPayouts] = useState<any[]>([]);
+  const [adminPhotos, setAdminPhotos] = useState<any[]>([]);
+  const [adminUsers, setAdminUsers] = useState<any[]>([]);
 
   const loadContests = useCallback(() => {
     fetch("/api/admin/contests")
@@ -72,12 +79,70 @@ export default function AdminDashboard() {
       .catch(() => {});
   }, []);
 
+  const loadPhotos = useCallback(() => {
+    fetch("/api/admin/photos")
+      .then((res) => (res.ok ? res.json() : { photos: [] }))
+      .then((data) => {
+        if (data.photos) setAdminPhotos(data.photos);
+      })
+      .catch(() => {});
+  }, []);
+
+  const loadUsers = useCallback(() => {
+    fetch("/api/admin/users")
+      .then((res) => (res.ok ? res.json() : { users: [] }))
+      .then((data) => {
+        if (data.users) setAdminUsers(data.users);
+      })
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     if (isAdmin) {
       loadContests();
       loadPayouts();
+      loadPhotos();
+      loadUsers();
     }
-  }, [isAdmin, loadContests, loadPayouts]);
+  }, [isAdmin, loadContests, loadPayouts, loadPhotos, loadUsers]);
+
+  const handlePhotoStatus = async (photoId: string, nextStatus: "APPROVED" | "REJECTED" | "FLAGGED") => {
+    try {
+      const res = await fetch("/api/admin/photos", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ photoId, status: nextStatus }),
+      });
+      if (res.ok) loadPhotos();
+    } catch {
+      alert(dict.common.networkError);
+    }
+  };
+
+  const handlePhotoDelete = async (photoId: string) => {
+    if (!confirm("Delete this photo permanently?")) return;
+    try {
+      const res = await fetch(`/api/admin/photos?photoId=${encodeURIComponent(photoId)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) loadPhotos();
+    } catch {
+      alert(dict.common.networkError);
+    }
+  };
+
+  const handleUserBadgeChange = async (userId: string, badge: string) => {
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId, badge }),
+      });
+      if (res.ok) loadUsers();
+    } catch {
+      alert(dict.common.networkError);
+    }
+  };
 
   const handlePayoutAction = async (trxId: string, action: "APPROVE" | "REJECT") => {
     let refId = "MANUAL_DISBURSED";
@@ -113,12 +178,12 @@ export default function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ title: noticeTitle, badgeTag: noticeTag }),
       });
-      const data = await res.json();
       if (res.ok) {
         setNoticeStatus("নোটিশটি সফলভাবে লাইভ সাইডবারে যুক্ত হয়েছে!");
         setNoticeTitle("");
         setTimeout(() => setNoticeStatus(null), 3000);
       } else {
+        const data = await res.json();
         alert(data.error || dict.common.networkError);
       }
     } catch {
@@ -179,7 +244,6 @@ export default function AdminDashboard() {
           proofImage: proofImageBase64,
         }),
       });
-      const data = await res.json();
       if (res.ok) {
         setProofStatus("পেমেন্ট প্রুফ সফলভাবে সাইডবারে প্রকাশিত হয়েছে!");
         setProofUser("");
@@ -187,6 +251,7 @@ export default function AdminDashboard() {
         setProofImageBase64(null);
         setTimeout(() => setProofStatus(null), 4000);
       } else {
+        const data = await res.json();
         alert(data.error || dict.common.networkError);
       }
     } catch {
@@ -289,6 +354,16 @@ export default function AdminDashboard() {
             <div className="flex gap-2 border-b border-brand-border pb-3 overflow-x-auto no-scrollbar">
               {[
                 { id: "CONTESTS" as const, label: dict.pages.admin.tabContests, icon: Trophy },
+                {
+                  id: "PHOTOS" as const,
+                  label: `${dict.pages.admin.tabPhotos} (${formatLocalizedNumber(adminPhotos.length, lang)})`,
+                  icon: Camera,
+                },
+                {
+                  id: "USERS" as const,
+                  label: `${dict.pages.admin.tabUsers} (${formatLocalizedNumber(adminUsers.length, lang)})`,
+                  icon: Users,
+                },
                 {
                   id: "PAYOUTS" as const,
                   label: `${dict.pages.admin.tabPayouts} (${formatLocalizedNumber(pendingPayouts.length, lang)})`,
@@ -440,6 +515,131 @@ export default function AdminDashboard() {
                       </div>
                     ))}
                   </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "PHOTOS" && (
+              <div className="bg-white border border-brand-border rounded-3xl overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-brand-bg text-brand-muted uppercase font-bold border-b border-brand-border">
+                      <tr>
+                        <th className="p-4">Photo</th>
+                        <th className="p-4">Creator</th>
+                        <th className="p-4">Category</th>
+                        <th className="p-4">Status</th>
+                        <th className="p-4">Votes</th>
+                        <th className="p-4 text-right">Moderation</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-brand-border/60">
+                      {adminPhotos.map((p) => (
+                        <tr key={p.id}>
+                          <td className="p-4 flex items-center gap-3">
+                            <img
+                              src={p.imageUrl || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=120"}
+                              alt={p.title}
+                              className="w-12 h-9 rounded-lg object-cover border border-brand-border shrink-0"
+                            />
+                            <span className="font-bold text-brand-text max-w-[180px] truncate">{p.title}</span>
+                          </td>
+                          <td className="p-4 text-brand-muted">{p.user?.name || p.user?.email}</td>
+                          <td className="p-4 font-semibold">{p.category}</td>
+                          <td className="p-4">
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                                p.status === "APPROVED"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : p.status === "PENDING_MODERATION"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : "bg-rose-100 text-rose-700"
+                              }`}
+                            >
+                              {p.status}
+                            </span>
+                          </td>
+                          <td className="p-4 font-bold">{formatLocalizedNumber(p.voteCount || 0, lang)}</td>
+                          <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
+                            {p.status !== "APPROVED" && (
+                              <button
+                                type="button"
+                                onClick={() => handlePhotoStatus(p.id, "APPROVED")}
+                                className="px-2.5 py-1 rounded-full bg-brand-green text-white font-bold text-[11px]"
+                              >
+                                Approve
+                              </button>
+                            )}
+                            {p.status !== "REJECTED" && (
+                              <button
+                                type="button"
+                                onClick={() => handlePhotoStatus(p.id, "REJECTED")}
+                                className="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-bold text-[11px]"
+                              >
+                                Reject
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handlePhotoDelete(p.id)}
+                              aria-label="Delete photo"
+                              className="p-1.5 rounded-full bg-rose-50 text-brand-rose border border-rose-200 inline-flex items-center"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "USERS" && (
+              <div className="bg-white border border-brand-border rounded-3xl overflow-hidden shadow-sm">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-brand-bg text-brand-muted uppercase font-bold border-b border-brand-border">
+                      <tr>
+                        <th className="p-4">User</th>
+                        <th className="p-4">Role</th>
+                        <th className="p-4">Badge</th>
+                        <th className="p-4">Points</th>
+                        <th className="p-4">Wallet</th>
+                        <th className="p-4">Photos / Votes</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-brand-border/60">
+                      {adminUsers.map((u) => (
+                        <tr key={u.id}>
+                          <td className="p-4">
+                            <div className="font-bold text-brand-text">{u.name || "Photographer"}</div>
+                            <div className="text-[11px] text-brand-muted font-mono">{u.email}</div>
+                          </td>
+                          <td className="p-4 font-bold">{u.role}</td>
+                          <td className="p-4">
+                            <select
+                              value={u.badge}
+                              onChange={(e) => handleUserBadgeChange(u.id, e.target.value)}
+                              className="bg-brand-bg border border-brand-border rounded-lg px-2 py-1 text-[11px] font-bold"
+                            >
+                              <option value="NONE">NONE</option>
+                              <option value="BLUE_VERIFIED">BLUE_VERIFIED</option>
+                              <option value="FIRE_CREATOR">FIRE_CREATOR</option>
+                              <option value="LEGENDARY">LEGENDARY</option>
+                            </select>
+                          </td>
+                          <td className="p-4 font-bold">{formatLocalizedNumber(u.pointsBalance, lang)}</td>
+                          <td className="p-4 font-bold text-brand-green font-mono">${u.walletBalance.toFixed(2)}</td>
+                          <td className="p-4 text-brand-muted">
+                            {formatLocalizedNumber(u._count?.photos || 0, lang)} /{" "}
+                            {formatLocalizedNumber(u._count?.votesCast || 0, lang)}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             )}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { verifyPassword } from "@/lib/password";
 
 export async function POST(req: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "No account found with this email." }, { status: 404 });
     }
 
-    if (user.password && user.password !== password) {
+    if (user.password && !verifyPassword(password, user.password)) {
       return NextResponse.json({ error: "Incorrect password." }, { status: 401 });
     }
 

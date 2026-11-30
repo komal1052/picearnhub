@@ -325,6 +325,8 @@ export const bn = {
       accessDeniedTitle: "অ্যাডমিন অনুমোদন প্রয়োজন",
       accessDeniedDesc: "এই ড্যাশবোর্ড ব্যবহার করতে অনুগ্রহ করে আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।",
       tabContests: "কনটেস্ট পরিচালনা",
+      tabPhotos: "ছবি মডারেশন",
+      tabUsers: "ফটোগ্রাফার ও ইউজার",
       tabPayouts: "উইথড্র রিকোয়েস্টসমূহ",
       tabNotices: "লাইভ নোটিশ প্রকাশ",
       tabProofs: "পেমেন্ট প্রুফ আপলোড",
