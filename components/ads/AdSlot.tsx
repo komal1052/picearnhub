@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/LanguageProvider";
+
 interface AdSlotProps {
   zoneId?: string;
   width?: number;
@@ -11,14 +13,17 @@ export default function AdSlot({
   width = 300,
   height = 250,
 }: AdSlotProps) {
+  const { dict } = useLanguage();
+
   return (
-    <div className="flex flex-col items-center justify-center overflow-hidden my-2">
-      <span className="text-[9px] uppercase tracking-widest text-slate-400 font-bold mb-1">
-        SPONSORED ADVERTISEMENT
+    <div className="flex flex-col items-center justify-center overflow-hidden my-1 w-full">
+      <span className="text-[10px] uppercase tracking-wider text-brand-muted font-bold mb-1.5">
+        {dict.sidebar.adLabel}
       </span>
-      <div 
+      <div
         style={{ width: `${width}px`, height: `${height}px` }}
-        className="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200 flex items-center justify-center shadow-inner"
+        data-zone-id={zoneId}
+        className="max-w-full rounded-2xl overflow-hidden bg-brand-bg border border-brand-border flex items-center justify-center"
       >
         <iframe
           src="/ad-300x250.html"

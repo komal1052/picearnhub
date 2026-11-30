@@ -3,15 +3,14 @@ import { prisma } from "@/lib/prisma";
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, password } = await req.json();
+    const { name, email, password, referralCode } = await req.json();
 
     if (!email || !name || !password) {
       return NextResponse.json({ error: "Name, Email, and Password are required." }, { status: 400 });
     }
 
-    const cleanEmail = email.toLowerCase().trim();
+    const cleanEmail = String(email).toLowerCase().trim();
 
-    // 1. Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: cleanEmail },
     });
@@ -23,36 +22,61 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Create the user
-    const newUser = await prisma.user.create({
-      data: {
-        name,
-        email: cleanEmail,
-        password,
-      },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        pointsBalance: true,
-        walletBalance: true,
-        badge: true,
-      },
-    });
+    let referrerId: string | null = null;
+    if (referralCode && typeof referralCode === "string" && referralCode.trim()) {
+      const referrer = await prisma.user.findUnique({
+        where: { referralCode: referralCode.trim() },
+        select: { id: true },
+      });
+      if (referrer) referrerId = referrer.id;
+    }
 
-    // 3. Log initial signup points in ledger
-    try {
-      await prisma.pointTransaction.create({
+    const newUser = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
         data: {
-          userId: newUser.id,
+          name: String(name).trim(),
+          email: cleanEmail,
+          password: String(password),
+          referredById: referrerId,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          pointsBalance: true,
+          walletBalance: true,
+          badge: true,
+          role: true,
+          referralCode: true,
+        },
+      });
+
+      await tx.pointTransaction.create({
+        data: {
+          userId: created.id,
           amount: 50,
           reason: "SIGNUP_BONUS",
           description: "Welcome bonus points for joining PicEarnHub",
         },
       });
-    } catch (e) {
-      console.warn("Point ledger notice:", e);
-    }
+
+      if (referrerId) {
+        await tx.user.update({
+          where: { id: referrerId },
+          data: { pointsBalance: { increment: 25 } },
+        });
+        await tx.pointTransaction.create({
+          data: {
+            userId: referrerId,
+            amount: 25,
+            reason: "REFERRAL_BONUS",
+            description: `Referral bonus for inviting ${created.name || created.email}`,
+          },
+        });
+      }
+
+      return created;
+    });
 
     return NextResponse.json({
       success: true,

@@ -3,26 +3,40 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: #f7f6fc;
     color: #17152f;
+    line-height: 1.55;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #6339df;
+    outline-offset: 2px;
   }
 }
 
 .glow-rose {
-  box-shadow: 0 8px 24px -4px rgba(244, 63, 94, 0.35);
+  box-shadow: 0 10px 24px -6px rgba(244, 63, 94, 0.28);
 }
 
 .glow-amber {
-  box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.35);
+  box-shadow: 0 10px 24px -6px rgba(245, 158, 11, 0.28);
 }
 
 .glow-blue {
-  box-shadow: 0 8px 24px -4px rgba(22, 143, 231, 0.35);
+  box-shadow: 0 10px 24px -6px rgba(22, 143, 231, 0.28);
 }
 
 .glow-purple {
-  box-shadow: 0 8px 24px -4px rgba(99, 57, 223, 0.35);
+  box-shadow: 0 10px 24px -6px rgba(99, 57, 223, 0.28);
 }
 
 .no-scrollbar::-webkit-scrollbar {
@@ -31,4 +45,15 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

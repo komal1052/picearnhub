@@ -15,6 +15,7 @@ const config: Config = {
         brand: {
           purple: "#6339DF",
           deep: "#4213B8",
+          lavender: "#F0EBFF",
           bg: "#F7F6FC",
           surface: "#FFFFFF",
           text: "#17152F",

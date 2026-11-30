@@ -5,6 +5,13 @@ export function toBengaliNumber(num: number | string | undefined | null): string
   return String(num).replace(/[0-9]/g, (digit) => bengaliDigits[parseInt(digit, 10)]);
 }
 
+export function formatLocalizedNumber(num: number | string | undefined | null, lang: "bn" | "en"): string {
+  if (num === undefined || num === null) return lang === "bn" ? "০" : "0";
+  const numeric = typeof num === "number" ? num : Number(num);
+  const formatted = Number.isFinite(numeric) ? numeric.toLocaleString("en-US") : String(num);
+  return lang === "bn" ? toBengaliNumber(formatted) : formatted;
+}
+
 // টাকার ফরম্যাটার (৳)
 export function formatTaka(amount: number | string | undefined | null): string {
   if (!amount) return "৳০";
@@ -19,7 +26,7 @@ export function toBengaliDate(dateInput: Date | string | undefined | null): stri
 
   const months = [
     "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
-    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
   ];
 
   const day = toBengaliNumber(date.getDate());
@@ -27,4 +34,12 @@ export function toBengaliDate(dateInput: Date | string | undefined | null): stri
   const year = toBengaliNumber(date.getFullYear());
 
   return `${day} ${month}, ${year}`;
+}
+
+export function formatLocalizedDate(dateInput: Date | string | undefined | null, lang: "bn" | "en"): string {
+  if (lang === "bn") return toBengaliDate(dateInput);
+  if (!dateInput) return "Ongoing";
+  const date = new Date(dateInput);
+  if (isNaN(date.getTime())) return "Ongoing";
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }

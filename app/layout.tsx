@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 const hindSiliguri = Hind_Siliguri({
@@ -112,7 +113,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-brand-bg text-brand-text font-sans antialiased min-h-screen selection:bg-brand-purple selection:text-white">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

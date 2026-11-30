@@ -32,6 +32,7 @@ export async function notifyPhotoUploadAlert(data: {
   aiModel?: string | null;
   photoId: string;
 }) {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://picearnhub.vercel.app";
   const message = `
 📸 <b>NEW PHOTO PUBLISHED ON PICEARNHUB</b>
 
@@ -40,7 +41,7 @@ export async function notifyPhotoUploadAlert(data: {
 👤 <b>Creator:</b> ${data.creatorName}
 🤖 <b>Format:</b> ${data.isAiGenerated ? `AI Art (${data.aiModel || "Generative"})` : "Real Camera Shot"}
 
-👉 <a href="https://www.photoearngallery.site/admin">Open Dashboard to View</a>
+👉 <a href="${baseUrl}/admin">Open Dashboard to View</a>
   `.trim();
 
   await sendTelegramAlert(message);

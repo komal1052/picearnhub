@@ -1,18 +1,62 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
+import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
+
+const providers: any[] = [
+  Credentials({
+    name: "Credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      const email = typeof credentials?.email === "string" ? credentials.email.toLowerCase().trim() : "";
+      const password = typeof credentials?.password === "string" ? credentials.password : "";
+      if (!email || !password) return null;
+
+      const user = await prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          password: true,
+          avatarUrl: true,
+          image: true,
+        },
+      });
+
+      if (!user || !user.password || user.password !== password) {
+        return null;
+      }
+
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.avatarUrl || user.image || null,
+      };
+    },
+  }),
+];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.unshift(
+    Google({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+      allowDangerousEmailAccountLinking: true,
+    })
+  );
+}
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
-  providers: [
-    Google({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-      allowDangerousEmailAccountLinking: true,
-    }),
-  ],
+  trustHost: true,
+  providers,
   events: {
     // গুগল দিয়ে প্রথমবার একাউন্ট খুললে স্বয়ংক্রিয়ভাবে ৫০ পয়েন্ট উপহার
     async createUser({ user }) {
@@ -32,18 +76,51 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
   },
   callbacks: {
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.sub = user.id;
+      }
+      return token;
+    },
     async session({ session, token }) {
       if (token.sub && session.user) {
         session.user.id = token.sub;
         const dbUser = await prisma.user.findUnique({
           where: { id: token.sub },
-          select: { role: true, badge: true, pointsBalance: true, walletBalance: true },
+          select: {
+            name: true,
+            email: true,
+            phone: true,
+            bio: true,
+            location: true,
+            avatarUrl: true,
+            image: true,
+            role: true,
+            badge: true,
+            pointsBalance: true,
+            walletBalance: true,
+            pendingPayout: true,
+            lifetimeEarned: true,
+            referralCode: true,
+            lastDailyCheckin: true,
+          },
         });
         if (dbUser) {
+          session.user.name = dbUser.name;
+          session.user.email = dbUser.email;
+          session.user.image = dbUser.avatarUrl || dbUser.image;
           (session.user as any).role = dbUser.role;
           (session.user as any).badge = dbUser.badge;
+          (session.user as any).phone = dbUser.phone;
+          (session.user as any).bio = dbUser.bio;
+          (session.user as any).location = dbUser.location;
+          (session.user as any).avatarUrl = dbUser.avatarUrl || dbUser.image;
           (session.user as any).pointsBalance = dbUser.pointsBalance;
           (session.user as any).walletBalance = Number(dbUser.walletBalance);
+          (session.user as any).pendingPayout = Number(dbUser.pendingPayout);
+          (session.user as any).lifetimeEarned = Number(dbUser.lifetimeEarned);
+          (session.user as any).referralCode = dbUser.referralCode;
+          (session.user as any).lastDailyCheckin = dbUser.lastDailyCheckin?.toISOString() || null;
         }
       }
       return session;

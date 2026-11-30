@@ -1,40 +1,54 @@
 import { NextRequest, NextResponse } from "next/server";
+import { AspectRatio } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { auth } from "@/auth";
 import { notifyPhotoUploadAlert } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
   try {
-    const { title, category, contestId, isAiGenerated, aiModelUsed, imageBase64, userId } = await req.json();
+    const session = await auth();
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "ছবি আপলোড করতে অনুগ্রহ করে লগইন করুন।" }, { status: 401 });
+    }
 
-    if (!title || !imageBase64 || !userId) {
+    const { title, description, category, contestId, isAiGenerated, aiModelUsed, imageBase64, aspectRatio } =
+      await req.json();
+
+    if (!title || !imageBase64) {
       return NextResponse.json({ error: "ছবির টাইটেল এবং ছবি দেওয়া আবশ্যক।" }, { status: 400 });
     }
 
     const user = await prisma.user.findUnique({
-      where: { id: userId },
+      where: { id: session.user.id },
     });
 
     if (!user) {
       return NextResponse.json({ error: "ইউজার একাউন্ট খুঁজে পাওয়া যায়নি। আবার লগইন করুন।" }, { status: 401 });
     }
 
+    const validRatios: AspectRatio[] = ["RATIO_16_9", "RATIO_9_16", "RATIO_1_1", "RATIO_4_5"];
+    const resolvedRatio: AspectRatio = validRatios.includes(aspectRatio) ? aspectRatio : "RATIO_16_9";
+
     // ১. ডাটাবেসে ছবি তৈরি
     const newPhoto = await prisma.photo.create({
       data: {
         userId: user.id,
-        title,
+        title: String(title).trim(),
+        description: description ? String(description).trim() : null,
         imageUrl: imageBase64,
         category: category || "Nature",
-        aspectRatio: "RATIO_16_9",
+        aspectRatio: resolvedRatio,
         isFree: true,
         status: "APPROVED",
-        isAiGenerated: isAiGenerated || false,
-        aiModelUsed: isAiGenerated ? aiModelUsed : null,
+        isAiGenerated: Boolean(isAiGenerated),
+        aiModelUsed: isAiGenerated ? aiModelUsed || "AI Tool" : null,
         voteCount: 0,
         viewCount: 1,
       },
       include: {
-        user: true,
+        user: {
+          select: { id: true, name: true, avatarUrl: true, badge: true, location: true },
+        },
       },
     });
 
@@ -63,11 +77,22 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // ৩. পয়েন্ট বোনাস দেওয়া
+    // ৩. পয়েন্ট বোনাস দেওয়া + লেজার আপডেট
+    let updatedPoints = user.pointsBalance;
     try {
-      await prisma.user.update({
+      const updatedUser = await prisma.user.update({
         where: { id: user.id },
         data: { pointsBalance: { increment: 15 } },
+        select: { pointsBalance: true },
+      });
+      updatedPoints = updatedUser.pointsBalance;
+      await prisma.pointTransaction.create({
+        data: {
+          userId: user.id,
+          amount: 15,
+          reason: "PHOTO_UPLOAD",
+          description: `Photo submission bonus: ${newPhoto.title}`,
+        },
       });
     } catch (ptErr) {
       console.warn("Points update notice:", ptErr);
@@ -87,10 +112,10 @@ export async function POST(req: NextRequest) {
       success: true,
       message: "ছবি সফলভাবে জমা হয়েছে!",
       photo: newPhoto,
+      pointsBalance: updatedPoints,
     });
   } catch (error: any) {
     console.error("Upload error:", error);
-    // সরাসরি আসল কারণ ব্রাউজারে রিটার্ন করবে
     return NextResponse.json({ error: error.message || "ছবি আপলোড ব্যর্থ হয়েছে।" }, { status: 400 });
   }
 }

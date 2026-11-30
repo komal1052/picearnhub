@@ -6,11 +6,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   try {
     const { id: photoId } = await params;
     const body = await req.json();
-    const { fingerprint, userId: bodyUserId } = body;
+    const { fingerprint, skipWithPoints } = body;
 
-    // ১. ইউজার লগইন চেক (লগইন ছাড়া ভোট দেওয়া সম্পূর্ণ নিষিদ্ধ)
+    // ১. ইউজার লগইন চেক (সার্ভার সেশন যাচাই)
     const session = await auth();
-    const userId = session?.user?.id || bodyUserId;
+    const userId = session?.user?.id;
 
     if (!userId) {
       return NextResponse.json(
@@ -71,14 +71,40 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
 
     // ৫. ডাটাবেসে ভোট সেভ ও সংখ্যা বৃদ্ধি (Atomic Transaction)
-    const updatedVoteCount = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
+      let updatedPoints: number | undefined;
+
+      if (skipWithPoints) {
+        const voter = await tx.user.findUnique({
+          where: { id: userId },
+          select: { pointsBalance: true },
+        });
+        if (!voter || voter.pointsBalance < 2) {
+          throw new Error("INSUFFICIENT_POINTS");
+        }
+        const updatedVoter = await tx.user.update({
+          where: { id: userId },
+          data: { pointsBalance: { decrement: 2 } },
+          select: { pointsBalance: true },
+        });
+        updatedPoints = updatedVoter.pointsBalance;
+        await tx.pointTransaction.create({
+          data: {
+            userId,
+            amount: -2,
+            reason: "VOTE_BYPASS_SPENT",
+            description: `Skipped vote verification ad for "${photo.title}"`,
+          },
+        });
+      }
+
       // ভোট রেকর্ড তৈরি
       await tx.vote.create({
         data: {
           entryId: activeEntry.id,
           userId: userId,
           ipAddress: clientIp,
-          fingerprint: fingerprint || "user-verified-device",
+          fingerprint: fingerprint || `user-${userId}`,
         },
       });
 
@@ -114,15 +140,22 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         });
       }
 
-      return updated.voteCount;
+      return { votes: updated.voteCount, pointsBalance: updatedPoints };
     });
 
     return NextResponse.json({
       success: true,
       message: "আপনার ভোটটি সফলভাবে গ্রহণ করা হয়েছে!",
-      votes: updatedVoteCount,
+      votes: result.votes,
+      pointsBalance: result.pointsBalance,
     });
   } catch (error: any) {
+    if (error?.message === "INSUFFICIENT_POINTS") {
+      return NextResponse.json(
+        { error: "আপনার একাউন্টে পর্যাপ্ত পয়েন্ট নেই (কমপক্ষে ২ পয়েন্ট প্রয়োজন)।" },
+        { status: 400 }
+      );
+    }
     console.error("Voting error:", error);
     return NextResponse.json({ error: error.message || "ভোট গ্রহণ করা সম্ভব হয়নি।" }, { status: 500 });
   }
