@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { AspectRatio } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { processAndStorePhoto } from "@/lib/storage";
 import { notifyPhotoUploadAlert } from "@/lib/telegram";
 
 export async function POST(req: NextRequest) {
@@ -28,14 +29,22 @@ export async function POST(req: NextRequest) {
 
     const validRatios: AspectRatio[] = ["RATIO_16_9", "RATIO_9_16", "RATIO_1_1", "RATIO_4_5"];
     const resolvedRatio: AspectRatio = validRatios.includes(aspectRatio) ? aspectRatio : "RATIO_16_9";
+    const cleanTitle = String(title).trim();
 
-    // ১. ডাটাবেসে ছবি তৈরি
+    // ১. sharp দিয়ে WebP অপ্টিমাইজেশন + Vercel Blob স্টোরেজ আপলোড
+    const stored = await processAndStorePhoto({
+      imageInput: String(imageBase64),
+      userId: user.id,
+      title: cleanTitle,
+    });
+
+    // ২. ডাটাবেসে ছবি ও ভ্যারিয়েন্ট তৈরি
     const newPhoto = await prisma.photo.create({
       data: {
         userId: user.id,
-        title: String(title).trim(),
+        title: cleanTitle,
         description: description ? String(description).trim() : null,
-        imageUrl: imageBase64,
+        imageUrl: stored.imageUrl,
         category: category || "Nature",
         aspectRatio: resolvedRatio,
         isFree: true,
@@ -44,11 +53,26 @@ export async function POST(req: NextRequest) {
         aiModelUsed: isAiGenerated ? aiModelUsed || "AI Tool" : null,
         voteCount: 0,
         viewCount: 1,
+        variants:
+          stored.variants.length > 0
+            ? {
+                create: stored.variants.map((v) => ({
+                  tier: v.tier,
+                  storageKey: v.storageKey,
+                  fileSizeKb: v.fileSizeKb,
+                  width: v.width,
+                  height: v.height,
+                  isWatermarked: v.isWatermarked,
+                  price: v.price,
+                })),
+              }
+            : undefined,
       },
       include: {
         user: {
           select: { id: true, name: true, avatarUrl: true, badge: true, location: true },
         },
+        variants: true,
       },
     });
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { PhotoStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { deletePhotoBlobs } from "@/lib/storage";
 
 const ALLOWED_STATUSES: PhotoStatus[] = [
   "PENDING_MODERATION",
@@ -93,7 +94,23 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "Photo ID is required." }, { status: 400 });
     }
 
+    const existing = await prisma.photo.findUnique({
+      where: { id: photoId },
+      select: {
+        imageUrl: true,
+        variants: { select: { storageKey: true } },
+      },
+    });
+
     await prisma.photo.delete({ where: { id: photoId } });
+
+    if (existing) {
+      await deletePhotoBlobs([
+        existing.imageUrl,
+        ...existing.variants.map((v) => v.storageKey),
+      ]);
+    }
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Admin photos DELETE error:", error);
