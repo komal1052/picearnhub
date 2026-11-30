@@ -338,9 +338,9 @@ export default function HomeExperience({
       />
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 md:px-8 pt-3 md:pt-4 pb-6">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
           {/* LEFT MAIN COLUMN (8 Cols) — Tight 16px vertical rhythm */}
-          <div className="lg:col-span-8 flex flex-col gap-4 min-w-0">
+          <div className="lg:col-span-8 flex flex-col gap-4 min-w-0 self-start">
             <HeroSlider
               slides={heroSlides}
               onPreviewPhoto={setPreviewPhoto}
@@ -398,12 +398,15 @@ export default function HomeExperience({
 
             <LeaderboardWidget creators={leaderboardCreators} />
 
-            {/* AD PLACEMENT 2: Dedicated 300x250 Adsterra Slot Below Leaderboard */}
-            <div className="rounded-3xl bg-white border border-brand-border p-3 shadow-sm flex items-center justify-center overflow-hidden">
-              <AdSlot zoneId="32346376" width={300} height={250} />
-            </div>
+            {/* Sticky Lower Sidebar: Ad Placement 2 + Champion CTA stay visible along long gallery */}
+            <div className="lg:sticky lg:top-[104px] flex flex-col gap-4">
+              {/* AD PLACEMENT 2: Dedicated 300x250 Adsterra Slot Below Leaderboard */}
+              <div className="rounded-3xl bg-white border border-brand-border p-3 shadow-sm flex items-center justify-center overflow-hidden">
+                <AdSlot zoneId="32346376" width={300} height={250} />
+              </div>
 
-            <ChampionBanner onJoinClick={() => openUploadForContest()} />
+              <ChampionBanner onJoinClick={() => openUploadForContest()} />
+            </div>
           </aside>
         </div>
       </div>
