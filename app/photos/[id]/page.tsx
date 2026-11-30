@@ -12,9 +12,27 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   if (!photo) return { title: "ছবি পাওয়া যায়নি | PicEarnHub" };
 
+  const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://picearnhub.vercel.app";
+  const title = `${photo.title} - ${photo.user.name || "Creator"} | PicEarnHub`;
+  const description = `পিকআর্নহাবের লাইভ ফটো কনটেস্টে ${photo.user.name || "Creator"}-এর "${photo.title}" ছবিতে ভোট দিয়ে বিজয়ী হতে সাহায্য করুন।`;
+  const ogImage = photo.imageUrl?.startsWith("http") ? photo.imageUrl : `${siteUrl}/logo.png`;
+
   return {
-    title: `${photo.title} - ${photo.user.name || "Creator"} | PicEarnHub`,
-    description: `পিকআর্নহাবের লাইভ ফটো কনটেস্টে ${photo.user.name || "Creator"}-এর "${photo.title}" ছবিতে ভোট দিয়ে বিজয়ী হতে সাহায্য করুন।`,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      url: `${siteUrl}/photos/${photo.id}`,
+      type: "article",
+      images: [{ url: ogImage, alt: photo.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
   };
 }
 
@@ -33,6 +51,19 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
 
   if (!photo) notFound();
 
-  const serializedPhoto = JSON.parse(JSON.stringify(photo));
+  const updatedView = await prisma.photo
+    .update({
+      where: { id: photo.id },
+      data: { viewCount: { increment: 1 } },
+      select: { viewCount: true },
+    })
+    .catch(() => null);
+
+  const serializedPhoto = JSON.parse(
+    JSON.stringify({
+      ...photo,
+      viewCount: updatedView?.viewCount ?? photo.viewCount,
+    })
+  );
   return <PhotoDetailClient initialPhoto={serializedPhoto} />;
 }

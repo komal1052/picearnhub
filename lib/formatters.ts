@@ -43,3 +43,23 @@ export function formatLocalizedDate(dateInput: Date | string | undefined | null,
   if (isNaN(date.getTime())) return "Ongoing";
   return date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" });
 }
+
+export function resolveDownloadImageUrl(
+  photo: { imageUrl?: string | null; variants?: { tier: string; storageKey: string }[] } | null | undefined,
+  tier: "720P_WM" | "720P_CLEAN" | "1080P" | "2K",
+  fallbackUrl: string
+): string {
+  const variants = Array.isArray(photo?.variants) ? photo.variants : [];
+  const preferredOrder =
+    tier === "720P_WM" || tier === "720P_CLEAN"
+      ? ["RES_720P", "RES_1080P"]
+      : tier === "2K"
+      ? ["RES_2K", "RES_1080P", "RES_720P"]
+      : ["RES_1080P", "RES_2K", "RES_720P"];
+
+  for (const targetTier of preferredOrder) {
+    const match = variants.find((v) => v.tier === targetTier && v.storageKey);
+    if (match?.storageKey) return match.storageKey;
+  }
+  return photo?.imageUrl || fallbackUrl;
+}

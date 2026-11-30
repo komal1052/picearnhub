@@ -12,7 +12,7 @@ import VotingGateModal from "@/components/modals/VotingGateModal";
 import DownloadQualityModal, { DownloadTierKey } from "@/components/modals/DownloadQualityModal";
 import AuthModal from "@/components/modals/AuthModal";
 import { useLanguage } from "@/components/LanguageProvider";
-import { formatLocalizedNumber } from "@/lib/formatters";
+import { formatLocalizedNumber, resolveDownloadImageUrl } from "@/lib/formatters";
 
 export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any }) {
   const { lang, dict } = useLanguage();
@@ -91,9 +91,11 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
       updateSession();
     }
     setDownloadOpen(false);
+    const resolvedUrl = resolveDownloadImageUrl(targetPhoto, tier, photoUrl);
     const cleanTitle = (targetPhoto.title || "photo").replace(/[^a-zA-Z0-9_\u0980-\u09FF]/g, "_");
-    const safeFilename = `picearnhub_${cleanTitle}_${tier.toLowerCase()}.jpg`;
-    window.location.href = `/api/download?url=${encodeURIComponent(photoUrl)}&filename=${encodeURIComponent(safeFilename)}`;
+    const ext = resolvedUrl.includes(".webp") ? "webp" : "jpg";
+    const safeFilename = `picearnhub_${cleanTitle}_${tier.toLowerCase()}.${ext}`;
+    window.location.href = `/api/download?url=${encodeURIComponent(resolvedUrl)}&filename=${encodeURIComponent(safeFilename)}`;
   };
 
   return (

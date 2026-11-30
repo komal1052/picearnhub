@@ -21,6 +21,7 @@ import AuthModal from "@/components/modals/AuthModal";
 import ProfileEditModal from "@/components/modals/ProfileEditModal";
 import { AllCategoriesModal, NoticesModal, ProofLightboxModal } from "@/components/modals/InfoModals";
 import { useLanguage } from "@/components/LanguageProvider";
+import { resolveDownloadImageUrl } from "@/lib/formatters";
 
 interface HomeExperienceProps {
   contests: any[];
@@ -200,9 +201,10 @@ export default function HomeExperience({
       }
     }
 
-    const photoUrl = getPhotoUrl(photo);
+    const photoUrl = resolveDownloadImageUrl(photo, tier, getPhotoUrl(photo));
     const cleanTitle = (photo.title || "photo").replace(/[^a-zA-Z0-9_\u0980-\u09FF]/g, "_");
-    const safeFilename = `picearnhub_${cleanTitle}_${tier.toLowerCase()}.jpg`;
+    const ext = photoUrl.includes(".webp") ? "webp" : "jpg";
+    const safeFilename = `picearnhub_${cleanTitle}_${tier.toLowerCase()}.${ext}`;
 
     setDownloadPhoto(null);
 
