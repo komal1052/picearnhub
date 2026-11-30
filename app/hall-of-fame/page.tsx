@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import HallOfFameClient from "@/components/pages/HallOfFameClient";
+
+export const metadata: Metadata = {
+  title: "হল অফ ফেম ও বিজয়ী গ্যালারি | Hall of Fame",
+  description:
+    "পিকআর্নহাব ফটোগ্রাফি কনটেস্টের পূর্ববর্তী বিজয়ী ফটোগ্রাফার, পুরস্কারজয়ী ছবি এবং প্রাইজমানি আর্কাইভ দেখুন।",
+  alternates: { canonical: "/hall-of-fame" },
+};
 
 export const revalidate = 300;
 

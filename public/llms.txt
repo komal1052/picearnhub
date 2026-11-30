@@ -1,0 +1,37 @@
+# PicEarnHub
+
+> PicEarnHub (পিকআর্নহাব) is Bangladesh's community photography and AI art contest platform where creators upload photos, compete in 24-hour, 7-day, and 30-day contests, earn community votes, unlock verified badges, and withdraw USD cash prizes via bKash, Nagad, Rocket, or Skrill.
+
+- Official URL: https://picearnhub.vercel.app
+- Primary Languages: Bengali (`bn-BD`), English (`en`)
+- Official Support Email: picearnhub@gmail.com
+- Official WhatsApp Helpline: https://wa.me/8801935661052 (+8801935661052)
+
+## Core Platform Features
+- **Photography & AI Art Contests**: Active recurring 24-hour (`HOURLY_24`), 7-day (`WEEKLY_7D`), and 30-day (`MONTHLY_30D`) competitions with automatic winner selection and prize crediting.
+- **Categories**: Nature, Sunset, Street, Architecture, Portrait, Wildlife, Food, AI Art, Minimal, Rural Bengal, Macro, Travel, Abstract, Night Sky, Culture, Vintage, Drone, Fashion, Tech, and Monsoon.
+- **Points & Rewards Economy**:
+  - Signup welcome bonus: +50 points
+  - Daily check-in: +10 points
+  - Photo submission bonus: +15 points
+  - Referral bonus: +25 points
+  - Redemption: Vote verification bypass (2 pts), Clean 720p download (5 pts), 1080p HD download (10 pts), 2K Ultra HD download (25 pts).
+- **Creator Verification Badges**:
+  - Blue Verified Badge (`BLUE_VERIFIED`): Awarded automatically at 50+ total community votes.
+  - Fire Creator Badge (`FIRE_CREATOR`): Awarded automatically at 100+ total community votes.
+- **Cash Withdrawals**: Minimum payout threshold is $10 USD, withdrawable via bKash, Nagad, Rocket, or Skrill.
+- **Fair Play & Content Policy**: Only original photography or explicitly tagged AI-generated artwork (`isAiGenerated`) is permitted. Automated scripts, duplicate votes, or copyright infringement are prohibited.
+
+## Key Public Pages
+- [Home & Live Photo Gallery](https://picearnhub.vercel.app/): Active contests, featured photo slider, gallery search/filters, live notices, and payout proofs.
+- [Creator Leaderboard](https://picearnhub.vercel.app/leaderboard): Top-ranked photographers by verified community votes.
+- [Hall of Fame](https://picearnhub.vercel.app/hall-of-fame): Archive of completed contests and winning photographs.
+- [Rewards Center](https://picearnhub.vercel.app/rewards): Daily point check-ins, referral program, and point usage guide.
+- [Frequently Asked Questions (FAQ)](https://picearnhub.vercel.app/faq): Bilingual answers on contests, bKash/Nagad withdrawals, badges, and voting rules.
+- [Contact & Helpline](https://picearnhub.vercel.app/contact): Direct WhatsApp, email, and support message form.
+- [Terms of Service](https://picearnhub.vercel.app/terms)
+- [Privacy Policy](https://picearnhub.vercel.app/privacy)
+
+## Machine-Readable Discovery
+- [XML Sitemap](https://picearnhub.vercel.app/sitemap.xml)
+- [Robots Policy](https://picearnhub.vercel.app/robots.txt)

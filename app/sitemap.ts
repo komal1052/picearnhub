@@ -61,7 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   try {
     const photos = await prisma.photo.findMany({
       where: { status: "APPROVED" },
-      select: { id: true, updatedAt: true },
+      select: { id: true, imageUrl: true, updatedAt: true },
       take: 1000,
       orderBy: { updatedAt: "desc" },
     });
@@ -71,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: p.updatedAt,
       changeFrequency: "weekly",
       priority: 0.8,
+      images: p.imageUrl?.startsWith("http") ? [p.imageUrl] : undefined,
     }));
   } catch {
     photoRoutes = [];

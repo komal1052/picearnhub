@@ -59,6 +59,20 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
 };
 
 export const viewport: Viewport = {
@@ -81,8 +95,16 @@ export default function RootLayout({
         "@type": "Organization",
         "@id": `${siteUrl}/#organization`,
         "name": "PicEarnHub",
+        "alternateName": "পিকআর্নহাব",
         "url": siteUrl,
         "logo": `${siteUrl}/logo.png`,
+        "description": "বাংলাদেশের কমিউনিটি ফটোগ্রাফি এবং এআই আর্ট কনটেস্ট প্ল্যাটফর্ম যেখানে ফটোগ্রাফাররা ছবি আপলোড করে ভোট ও নগদ প্রাইজমানি অর্জন করেন।",
+        "knowsAbout": [
+          "Photography Contests in Bangladesh",
+          "AI Art Competitions",
+          "Community Photo Voting",
+          "Digital Photography Rewards",
+        ],
         "sameAs": ["https://wa.me/8801935661052"],
         "contactPoint": {
           "@type": "ContactPoint",
@@ -100,7 +122,12 @@ export default function RootLayout({
         "name": "PicEarnHub",
         "description": "বাংলাদেশের সেরা ফটোগ্রাফি কনটেস্ট ও আর্নিং প্ল্যাটফর্ম",
         "publisher": { "@id": `${siteUrl}/#organization` },
-        "inLanguage": "bn-BD",
+        "inLanguage": ["bn-BD", "en"],
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": `${siteUrl}/?q={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
       },
     ],
   };

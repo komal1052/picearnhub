@@ -8,15 +8,34 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin/", "/api/"], // Protect admin portal & raw APIs from indexing
+        disallow: ["/admin/", "/api/", "/profile", "/login"],
       },
-      // Allow Generative AI Search Engines to index community content
       {
-        userAgent: ["GPTBot", "Google-Extended", "PerplexityBot", "ClaudeBot"],
-        allow: ["/", "/photos/", "/contests/", "/hall-of-fame/", "/faq/"],
-        disallow: ["/admin/", "/api/"],
+        userAgent: [
+          "GPTBot",
+          "OAI-SearchBot",
+          "ChatGPT-User",
+          "Google-Extended",
+          "PerplexityBot",
+          "ClaudeBot",
+          "Applebot-Extended",
+        ],
+        allow: [
+          "/",
+          "/photos/",
+          "/hall-of-fame",
+          "/leaderboard",
+          "/rewards",
+          "/faq",
+          "/contact",
+          "/terms",
+          "/privacy",
+          "/llms.txt",
+        ],
+        disallow: ["/admin/", "/api/", "/profile", "/login"],
       },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
+    host: baseUrl,
   };
 }

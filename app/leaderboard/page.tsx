@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import LeaderboardClient from "@/components/pages/LeaderboardClient";
+
+export const metadata: Metadata = {
+  title: "টপ ফটোগ্রাফার ও লিডারবোর্ড | Creator Leaderboard",
+  description:
+    "পিকআর্নহাবের সেরা ফটোগ্রাফার ও শীর্ষ ভোটপ্রাপ্ত কনটেস্ট ক্রিয়েটরদের লাইভ র‍্যাংকিং ও লিডারবোর্ড দেখুন।",
+  alternates: { canonical: "/leaderboard" },
+};
 
 export const revalidate = 60;
 
