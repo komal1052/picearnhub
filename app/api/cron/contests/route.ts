@@ -5,11 +5,18 @@ import { notifyContestWinnerAlert } from "@/lib/telegram";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  // ১. ক্রন জব পাসওয়ার্ড সিকিউরিটি চেক
-  const authHeader = req.headers.get("authorization");
-  const expectedSecret = process.env.CRON_SECRET || "picearnhub_super_secret_cron_key_2026";
+  // ১. ক্রন জব পাসওয়ার্ড সিকিউরিটি চেক (Header অথবা ?secret= কুয়েরি প্যারাম)
+  const authHeader = req.headers.get("authorization")?.trim();
+  const headerSecret = req.headers.get("x-cron-secret")?.trim();
+  const querySecret = req.nextUrl.searchParams.get("secret")?.trim();
+  const expectedSecret = (process.env.CRON_SECRET || "picearnhub_super_secret_cron_key_2026").trim();
 
-  if (authHeader !== `Bearer ${expectedSecret}`) {
+  const isAuthorized =
+    authHeader === `Bearer ${expectedSecret}` ||
+    headerSecret === expectedSecret ||
+    querySecret === expectedSecret;
+
+  if (!isAuthorized) {
     return NextResponse.json({ error: "অননুমোদিত রিকোয়েস্ট (Unauthorized)" }, { status: 401 });
   }
 
@@ -33,12 +40,30 @@ export async function GET(req: NextRequest) {
     const results = [];
 
     for (const contest of expiredContests) {
+      const nextDurationHours =
+        contest.tier === "HOURLY_24" ? 24 : contest.tier === "WEEKLY_7D" ? 7 * 24 : 30 * 24;
+      const nextStart = new Date();
+      const nextEnd = new Date(nextStart.getTime() + nextDurationHours * 60 * 60 * 1000);
+
       if (contest.entries.length === 0) {
         // কোনো এন্ট্রি না থাকলে কনটেস্ট সমাপ্ত করে পরবর্তী সাইকেল চালু
-        await prisma.contest.update({
-          where: { id: contest.id },
-          data: { status: "COMPLETED" },
-        });
+        await prisma.$transaction([
+          prisma.contest.update({
+            where: { id: contest.id },
+            data: { status: "COMPLETED" },
+          }),
+          prisma.contest.create({
+            data: {
+              title: contest.title,
+              tier: contest.tier,
+              prizePool: contest.prizePool,
+              startTime: nextStart,
+              endTime: nextEnd,
+              status: "ACTIVE",
+              allowAi: contest.allowAi,
+            },
+          }),
+        ]);
         continue;
       }
 
@@ -71,10 +96,6 @@ export async function GET(req: NextRequest) {
         });
 
         // পরবর্তী নতুন কনটেস্ট সাইকেল স্বয়ংক্রিয়ভাবে চালু করা
-        const nextDurationHours = contest.tier === "HOURLY_24" ? 24 : contest.tier === "WEEKLY_7D" ? 7 * 24 : 30 * 24;
-        const nextStart = new Date();
-        const nextEnd = new Date(nextStart.getTime() + nextDurationHours * 60 * 60 * 1000);
-
         await tx.contest.create({
           data: {
             title: contest.title,
