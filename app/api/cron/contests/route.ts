@@ -20,6 +20,14 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "অননুমোদিত রিকোয়েস্ট (Unauthorized)" }, { status: 401 });
   }
 
+  if (process.env.ENABLE_AUTO_CONTEST_CRON !== "true") {
+    return NextResponse.json({
+      success: true,
+      disabled: true,
+      message: "Auto contest cron is currently paused.",
+    });
+  }
+
   try {
     const now = new Date();
 
