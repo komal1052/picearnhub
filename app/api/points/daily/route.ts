@@ -11,11 +11,12 @@ export async function POST() {
         { status: 401 }
       );
     }
+    const userId = session.user.id;
 
     const now = new Date();
     const result = await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({
-        where: { id: session.user.id },
+        where: { id: userId },
         select: { id: true, pointsBalance: true, lastDailyCheckin: true },
       });
 

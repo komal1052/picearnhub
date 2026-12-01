@@ -12,6 +12,7 @@ export async function POST(req: NextRequest) {
     if (!session?.user?.id) {
       return NextResponse.json({ error: "উইথড্র করতে অনুগ্রহ করে প্রথমে লগইন করুন।" }, { status: 401 });
     }
+    const userId = session.user.id;
 
     const { amount, gateway, accountDetails } = await req.json();
     const numericAmount = Number(amount);
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
 
     const outcome = await prisma.$transaction(async (tx) => {
       const dbUser = await tx.user.findUnique({
-        where: { id: session.user.id },
+        where: { id: userId },
         select: { id: true, name: true, email: true, walletBalance: true },
       });
 

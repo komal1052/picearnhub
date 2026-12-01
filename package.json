@@ -6,6 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/core.test.ts",
     "db:seed": "prisma db seed"
   },
   "dependencies": {
