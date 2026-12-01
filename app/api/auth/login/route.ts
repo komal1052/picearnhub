@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "auth_login", 15, 10 * 60 * 1000);
+    if (rateLimited) return rateLimited;
+
     const { email, password } = await req.json();
 
     const user = await prisma.user.findUnique({

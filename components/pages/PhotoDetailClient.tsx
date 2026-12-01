@@ -151,27 +151,50 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
                 <p className="text-xs text-brand-muted leading-relaxed">{photo.description}</p>
               )}
 
-              <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-brand-bg border border-brand-border">
-                <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-brand-border flex items-center justify-center shrink-0">
-                  {avatar ? (
-                    <img src={avatar} alt={photo.user?.name || "Creator"} className="w-full h-full object-cover" />
-                  ) : (
-                    <span className="font-black text-sm text-brand-purple">
-                      {photo.user?.name?.charAt(0) || "U"}
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 font-bold text-sm text-brand-text">
-                    <span className="truncate">{photo.user?.name || "Photographer"}</span>
-                    {photo.user?.badge === "BLUE_VERIFIED" && <CheckCircle className="w-4 h-4 text-brand-blue shrink-0" />}
-                    {photo.user?.badge === "FIRE_CREATOR" && (
-                      <Flame className="w-4 h-4 text-orange-500 fill-orange-500 shrink-0" />
+              {photo.user?.id ? (
+                <Link
+                  href={`/creators/${photo.user.id}`}
+                  className="flex items-center gap-3 p-3.5 rounded-2xl bg-brand-bg hover:bg-brand-lavender/60 border border-brand-border transition-colors"
+                >
+                  <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-brand-border flex items-center justify-center shrink-0">
+                    {avatar ? (
+                      <img src={avatar} alt={photo.user?.name || "Creator"} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="font-black text-sm text-brand-purple">
+                        {photo.user?.name?.charAt(0) || "U"}
+                      </span>
                     )}
                   </div>
-                  <span className="text-xs text-brand-muted">{photo.user?.location || dict.common.bangladesh}</span>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-bold text-sm text-brand-text">
+                      <span className="truncate">{photo.user?.name || "Photographer"}</span>
+                      {photo.user?.badge === "BLUE_VERIFIED" && <CheckCircle className="w-4 h-4 text-brand-blue shrink-0" />}
+                      {photo.user?.badge === "FIRE_CREATOR" && (
+                        <Flame className="w-4 h-4 text-orange-500 fill-orange-500 shrink-0" />
+                      )}
+                    </div>
+                    <span className="text-xs text-brand-muted">{photo.user?.location || dict.common.bangladesh}</span>
+                  </div>
+                </Link>
+              ) : (
+                <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-brand-bg border border-brand-border">
+                  <div className="w-11 h-11 rounded-full overflow-hidden bg-white border border-brand-border flex items-center justify-center shrink-0">
+                    {avatar ? (
+                      <img src={avatar} alt={photo.user?.name || "Creator"} className="w-full h-full object-cover" />
+                    ) : (
+                      <span className="font-black text-sm text-brand-purple">
+                        {photo.user?.name?.charAt(0) || "U"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-bold text-sm text-brand-text">
+                      <span className="truncate">{photo.user?.name || "Photographer"}</span>
+                    </div>
+                    <span className="text-xs text-brand-muted">{photo.user?.location || dict.common.bangladesh}</span>
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-100 text-center">

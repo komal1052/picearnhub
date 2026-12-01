@@ -5,12 +5,19 @@ import { MessageCircle, Facebook, Send, Copy, Check, Share2 } from "lucide-react
 import { useLanguage } from "@/components/LanguageProvider";
 
 interface ShareButtonsProps {
-  photoId: string;
-  photoTitle: string;
-  creatorName: string;
+  photoId?: string;
+  photoTitle?: string;
+  creatorName?: string;
+  customPath?: string;
+  customMessage?: string;
 }
 
-export default function ShareButtons({ photoId, photoTitle }: ShareButtonsProps) {
+export default function ShareButtons({
+  photoId,
+  photoTitle,
+  customPath,
+  customMessage,
+}: ShareButtonsProps) {
   const { lang, dict } = useLanguage();
   const [copied, setCopied] = useState(false);
   const [origin, setOrigin] = useState("https://picearnhub.vercel.app");
@@ -21,12 +28,14 @@ export default function ShareButtons({ photoId, photoTitle }: ShareButtonsProps)
     }
   }, []);
 
-  const shareUrl = `${origin}/photos/${photoId}`;
+  const shareUrl = `${origin}${customPath || `/photos/${photoId || ""}`}`;
 
   const shareMessage =
-    lang === "bn"
-      ? `🔥 পিকআর্নহাবে "${photoTitle}" ছবিতে একটি ভোট দিয়ে বিজয়ী হতে সাহায্য করুন! ${shareUrl}`
-      : `🔥 Vote for "${photoTitle}" on PicEarnHub photography contest! ${shareUrl}`;
+    customMessage
+      ? `${customMessage} ${shareUrl}`
+      : lang === "bn"
+      ? `🔥 পিকআর্নহাবে "${photoTitle || ""}" ছবিতে একটি ভোট দিয়ে বিজয়ী হতে সাহায্য করুন! ${shareUrl}`
+      : `🔥 Vote for "${photoTitle || ""}" on PicEarnHub photography contest! ${shareUrl}`;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(shareUrl);

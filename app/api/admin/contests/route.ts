@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
+import { resolveContestById } from "@/lib/contest-resolver";
 
 // GET: সকল চলমান ও সমাপ্ত কনটেস্ট দেখা
 export async function GET() {
@@ -59,5 +60,32 @@ export async function POST(req: NextRequest) {
   } catch (error: any) {
     console.error("Contest creation error:", error);
     return NextResponse.json({ error: error.message || "কনটেস্ট তৈরি ব্যর্থ হয়েছে।" }, { status: 500 });
+  }
+}
+
+// PATCH: অ্যাডমিন ১-ক্লিকে অ্যাক্টিভ কনটেস্টের বিজয়ী ঘোষণা ও নতুন সাইকেল চালু
+export async function PATCH(req: NextRequest) {
+  try {
+    const session = await auth();
+    if (!session?.user?.id || (session.user as any).role !== "ADMIN") {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    const { contestId } = await req.json();
+    if (!contestId) {
+      return NextResponse.json({ error: "Contest ID is required." }, { status: 400 });
+    }
+
+    const outcome = await resolveContestById(String(contestId));
+    return NextResponse.json({ success: true, outcome });
+  } catch (error: any) {
+    if (error?.message === "CONTEST_NOT_FOUND") {
+      return NextResponse.json({ error: "কনটেস্ট খুঁজে পাওয়া যায়নি।" }, { status: 404 });
+    }
+    if (error?.message === "CONTEST_NOT_ACTIVE") {
+      return NextResponse.json({ error: "এই কনটেস্টটি ইতিমধ্যেই সমাপ্ত হয়েছে।" }, { status: 400 });
+    }
+    console.error("Admin contest resolve error:", error);
+    return NextResponse.json({ error: "কনটেস্ট নিষ্পত্তি ব্যর্থ হয়েছে।" }, { status: 500 });
   }
 }

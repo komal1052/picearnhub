@@ -199,28 +199,51 @@ export default function PhotoGallery({
             </h3>
 
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 min-w-0">
-                {creatorAvatar ? (
-                  <img
-                    src={creatorAvatar}
-                    alt={photo.user?.name || "Photographer"}
-                    className="w-6 h-6 rounded-full object-cover border border-white/50 shrink-0"
-                  />
-                ) : (
-                  <div className="w-6 h-6 rounded-full bg-brand-gold text-brand-text font-bold text-[10px] flex items-center justify-center shrink-0">
-                    {(photo.user?.name || "U").charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <span className="text-xs font-semibold text-white/95 truncate">
-                  {photo.user?.name || "Photographer"}
-                </span>
-                {photo.user?.badge === "BLUE_VERIFIED" && (
-                  <CheckCircle className="w-3.5 h-3.5 text-brand-blue fill-white shrink-0" />
-                )}
-                {photo.user?.badge === "FIRE_CREATOR" && (
-                  <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400 shrink-0" />
-                )}
-              </div>
+              {photo.user?.id ? (
+                <Link
+                  href={`/creators/${photo.user.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex items-center gap-2 min-w-0 hover:underline"
+                >
+                  {creatorAvatar ? (
+                    <img
+                      src={creatorAvatar}
+                      alt={photo.user?.name || "Photographer"}
+                      className="w-6 h-6 rounded-full object-cover border border-white/50 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-brand-gold text-brand-text font-bold text-[10px] flex items-center justify-center shrink-0">
+                      {(photo.user?.name || "U").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="text-xs font-semibold text-white/95 truncate">
+                    {photo.user?.name || "Photographer"}
+                  </span>
+                  {photo.user?.badge === "BLUE_VERIFIED" && (
+                    <CheckCircle className="w-3.5 h-3.5 text-brand-blue fill-white shrink-0" />
+                  )}
+                  {photo.user?.badge === "FIRE_CREATOR" && (
+                    <Flame className="w-3.5 h-3.5 text-orange-400 fill-orange-400 shrink-0" />
+                  )}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-2 min-w-0">
+                  {creatorAvatar ? (
+                    <img
+                      src={creatorAvatar}
+                      alt={photo.user?.name || "Photographer"}
+                      className="w-6 h-6 rounded-full object-cover border border-white/50 shrink-0"
+                    />
+                  ) : (
+                    <div className="w-6 h-6 rounded-full bg-brand-gold text-brand-text font-bold text-[10px] flex items-center justify-center shrink-0">
+                      {(photo.user?.name || "U").charAt(0).toUpperCase()}
+                    </div>
+                  )}
+                  <span className="text-xs font-semibold text-white/95 truncate">
+                    {photo.user?.name || "Photographer"}
+                  </span>
+                </div>
+              )}
 
               <span className="inline-flex items-center gap-1 text-xs text-slate-200 font-semibold shrink-0">
                 <Eye className="w-3.5 h-3.5" />

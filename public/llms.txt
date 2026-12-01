@@ -24,7 +24,7 @@
 
 ## Key Public Pages
 - [Home & Live Photo Gallery](https://picearnhub.vercel.app/): Active contests, featured photo slider, gallery search/filters, live notices, and payout proofs.
-- [Creator Leaderboard](https://picearnhub.vercel.app/leaderboard): Top-ranked photographers by verified community votes.
+- [Creator Leaderboard](https://picearnhub.vercel.app/leaderboard): Top-ranked photographers by verified community votes (each links to their `/creators/[id]` portfolio).
 - [Hall of Fame](https://picearnhub.vercel.app/hall-of-fame): Archive of completed contests and winning photographs.
 - [Rewards Center](https://picearnhub.vercel.app/rewards): Daily point check-ins, referral program, and point usage guide.
 - [Frequently Asked Questions (FAQ)](https://picearnhub.vercel.app/faq): Bilingual answers on contests, bKash/Nagad withdrawals, badges, and voting rules.

@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { notifyContactAlert } from "@/lib/telegram";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "contact_form", 5, 10 * 60 * 1000);
+    if (rateLimited) return rateLimited;
+
     const { name, contact, message } = await req.json();
 
     const cleanName = String(name || "").trim();

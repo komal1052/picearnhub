@@ -56,15 +56,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ];
 
-  // 2. Dynamic database photos
+  // 2. Dynamic database photos & creator portfolios
   let photoRoutes: MetadataRoute.Sitemap = [];
+  let creatorRoutes: MetadataRoute.Sitemap = [];
   try {
-    const photos = await prisma.photo.findMany({
-      where: { status: "APPROVED" },
-      select: { id: true, imageUrl: true, updatedAt: true },
-      take: 1000,
-      orderBy: { updatedAt: "desc" },
-    });
+    const [photos, creators] = await Promise.all([
+      prisma.photo.findMany({
+        where: { status: "APPROVED" },
+        select: { id: true, imageUrl: true, updatedAt: true },
+        take: 1000,
+        orderBy: { updatedAt: "desc" },
+      }),
+      prisma.user.findMany({
+        where: { photos: { some: { status: "APPROVED" } } },
+        select: { id: true, updatedAt: true },
+        take: 500,
+      }),
+    ]);
 
     photoRoutes = photos.map((p) => {
       const img = p.imageUrl?.startsWith("http")
@@ -80,9 +88,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         images: img ? [img] : undefined,
       };
     });
+
+    creatorRoutes = creators.map((c) => ({
+      url: `${baseUrl}/creators/${c.id}`,
+      lastModified: c.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.7,
+    }));
   } catch {
     photoRoutes = [];
+    creatorRoutes = [];
   }
 
-  return [...staticRoutes, ...photoRoutes];
+  return [...staticRoutes, ...photoRoutes, ...creatorRoutes];
 }

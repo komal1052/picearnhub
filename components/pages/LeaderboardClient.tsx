@@ -54,7 +54,9 @@ export default function LeaderboardClient({ creators }: { creators: any[] }) {
                 )}
               </div>
               <div>
-                <h3 className="font-bold text-sm text-brand-text">{creators[1].name}</h3>
+                <Link href={`/creators/${creators[1].id}`} className="hover:text-brand-purple transition-colors">
+                  <h3 className="font-bold text-sm text-brand-text">{creators[1].name}</h3>
+                </Link>
                 <span className="text-[11px] text-brand-muted">{creators[1].location}</span>
               </div>
               <div className="text-sm font-black text-brand-purple flex items-center justify-center gap-1">
@@ -81,7 +83,9 @@ export default function LeaderboardClient({ creators }: { creators: any[] }) {
                 )}
               </div>
               <div>
-                <h2 className="font-black text-base text-brand-text">{creators[0].name}</h2>
+                <Link href={`/creators/${creators[0].id}`} className="hover:text-brand-purple transition-colors">
+                  <h2 className="font-black text-base text-brand-text">{creators[0].name}</h2>
+                </Link>
                 <span className="text-[11px] text-brand-muted">{creators[0].location}</span>
               </div>
               <div className="text-base font-black text-brand-rose flex items-center justify-center gap-1">
@@ -107,7 +111,9 @@ export default function LeaderboardClient({ creators }: { creators: any[] }) {
                 )}
               </div>
               <div>
-                <h3 className="font-bold text-sm text-brand-text">{creators[2].name}</h3>
+                <Link href={`/creators/${creators[2].id}`} className="hover:text-brand-purple transition-colors">
+                  <h3 className="font-bold text-sm text-brand-text">{creators[2].name}</h3>
+                </Link>
                 <span className="text-[11px] text-brand-muted">{creators[2].location}</span>
               </div>
               <div className="text-sm font-black text-brand-purple flex items-center justify-center gap-1">
@@ -126,7 +132,11 @@ export default function LeaderboardClient({ creators }: { creators: any[] }) {
           </div>
           <div className="divide-y divide-brand-border/60">
             {creators.map((creator, index) => (
-              <div key={creator.id} className="p-4 flex items-center justify-between gap-4 hover:bg-brand-bg/50 transition-colors">
+              <Link
+                key={creator.id}
+                href={`/creators/${creator.id}`}
+                className="p-4 flex items-center justify-between gap-4 hover:bg-brand-bg/50 transition-colors"
+              >
                 <div className="flex items-center gap-3 min-w-0">
                   <span
                     className={`w-7 h-7 rounded-full flex items-center justify-center font-extrabold text-xs shrink-0 ${
@@ -168,7 +178,7 @@ export default function LeaderboardClient({ creators }: { creators: any[] }) {
                 <div className="text-sm font-black text-brand-purple shrink-0">
                   {formatLocalizedNumber(creator.totalVotes, lang)} {dict.leaderboard.votesSuffix}
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </div>

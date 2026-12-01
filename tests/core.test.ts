@@ -10,6 +10,7 @@ import {
 } from "../lib/formatters";
 import { PHOTO_CATEGORIES } from "../lib/categories";
 import { isBlobUrl, processAndStorePhoto } from "../lib/storage";
+import { checkRateLimit } from "../lib/rate-limit";
 
 test("password hashing produces unique scrypt salts and verifies both scrypt and legacy plaintext", () => {
   const hash1 = hashPassword("SecretPass#123");
@@ -91,4 +92,22 @@ test("storage helpers recognize Blob URLs and optimize uploaded image data URIs 
   await assert.rejects(() =>
     processAndStorePhoto({ imageInput: "not-valid-data", userId: "u1", title: "Bad" })
   );
+});
+
+test("checkRateLimit enforces quota within window and resets after expiry", () => {
+  const key = `unit_test_${Date.now()}`;
+  const t0 = 1_700_000_000_000;
+
+  const r1 = checkRateLimit(key, 2, 60_000, t0);
+  const r2 = checkRateLimit(key, 2, 60_000, t0 + 1000);
+  const r3 = checkRateLimit(key, 2, 60_000, t0 + 2000);
+  const rAfter = checkRateLimit(key, 2, 60_000, t0 + 61_000);
+
+  assert.equal(r1.allowed, true);
+  assert.equal(r1.remaining, 1);
+  assert.equal(r2.allowed, true);
+  assert.equal(r2.remaining, 0);
+  assert.equal(r3.allowed, false);
+  assert.ok(r3.retryAfterSec >= 58);
+  assert.equal(rAfter.allowed, true);
 });

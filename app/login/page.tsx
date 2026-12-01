@@ -23,10 +23,27 @@ function LoginFormContent() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState(resetEmailParam);
   const [password, setPassword] = useState("");
+  const [referralCode, setReferralCode] = useState(refCode);
   const [resetToken, setResetToken] = useState(resetTokenParam);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (refCode) {
+      setReferralCode(refCode);
+      try {
+        window.localStorage.setItem("picearnhub_ref", refCode);
+        document.cookie = `picearnhub_ref=${encodeURIComponent(refCode)}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
+      } catch {}
+    } else {
+      try {
+        const savedRef = window.localStorage.getItem("picearnhub_ref") || "";
+        if (savedRef) setReferralCode(savedRef);
+      } catch {}
+    }
+  }, [refCode]);
 
   useEffect(() => {
     if (resetTokenParam) {
@@ -81,7 +98,12 @@ function LoginFormContent() {
         const regRes = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, password, referralCode: refCode || undefined }),
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            referralCode: referralCode.trim() || undefined,
+          }),
         });
         const regData = await regRes.json();
         if (!regRes.ok) {
@@ -89,6 +111,10 @@ function LoginFormContent() {
           setLoading(false);
           return;
         }
+        try {
+          window.localStorage.removeItem("picearnhub_ref");
+          document.cookie = "picearnhub_ref=; path=/; max-age=0";
+        } catch {}
       }
 
       const signInRes = await signIn("credentials", {
@@ -268,6 +294,21 @@ function LoginFormContent() {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-xs text-brand-text font-mono"
+            />
+          </div>
+        )}
+
+        {mode === "REGISTER" && (
+          <div>
+            <label className="text-[11px] font-bold text-brand-muted block mb-1">
+              {lang === "bn" ? "রেফারেল কোড (ঐচ্ছিক)" : "Referral Code (Optional)"}
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. cmwk..."
+              value={referralCode}
+              onChange={(e) => setReferralCode(e.target.value)}
               className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-xs text-brand-text font-mono"
             />
           </div>

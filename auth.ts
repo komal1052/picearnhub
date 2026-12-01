@@ -1,9 +1,11 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Credentials from "next-auth/providers/credentials";
+import { cookies } from "next/headers";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/password";
+import { creditReferralBonus, findReferrerId } from "@/lib/referral";
 
 const providers: any[] = [
   Credentials({
@@ -62,18 +64,30 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,
   providers,
   events: {
-    // গুগল দিয়ে প্রথমবার একাউন্ট খুললে স্বয়ংক্রিয়ভাবে ৫০ পয়েন্ট উপহার
+    // গুগল দিয়ে প্রথমবার একাউন্ট খুললে স্বয়ংক্রিয়ভাবে ৫০ পয়েন্ট ও রেফারেল বোনাস
     async createUser({ user }) {
       if (!user.id) return;
+      const newUserId = user.id;
       try {
         await prisma.pointTransaction.create({
           data: {
-            userId: user.id,
+            userId: newUserId,
             amount: 50,
             reason: "SIGNUP_BONUS",
             description: "গুগল সাইন-আপ ওয়েলকাম বোনাস ৫০ পয়েন্ট",
           },
         });
+
+        const cookieStore = await cookies();
+        const refCookie = cookieStore.get("picearnhub_ref")?.value;
+        const referrerId = await findReferrerId(prisma, refCookie, newUserId);
+        if (referrerId) {
+          await prisma.user.update({
+            where: { id: newUserId },
+            data: { referredById: referrerId },
+          });
+          await creditReferralBonus(prisma, referrerId, user.name || user.email || newUserId);
+        }
       } catch (e) {
         console.warn("Points notice:", e);
       }

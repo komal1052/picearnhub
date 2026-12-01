@@ -291,6 +291,48 @@ export default function AdminDashboard() {
     }
   };
 
+  const handleResolveContest = async (contestId: string, title: string) => {
+    if (
+      !window.confirm(
+        lang === "bn"
+          ? `"${title}" কনটেস্টের বর্তমান সর্বোচ্চ ভোটপ্রাপ্ত বিজয়ী ঘোষণা ও নতুন সাইকেল চালু করবেন?`
+          : `Resolve "${title}", award the top-voted creator, and launch the next cycle?`
+      )
+    ) {
+      return;
+    }
+
+    setContestLoading(true);
+    try {
+      const res = await fetch("/api/admin/contests", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contestId }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const winnerLabel = data.outcome?.winnerName
+          ? `${data.outcome.winnerName} (${data.outcome.votes} votes)`
+          : lang === "bn"
+          ? "কোনো এন্ট্রি ছিল না, পরের সাইকেল চালু হয়েছে"
+          : "No entries; next cycle started";
+        setContestStatus(
+          lang === "bn"
+            ? `কনটেস্ট সম্পন্ন হয়েছে! বিজয়ী: ${winnerLabel}`
+            : `Contest resolved! Winner: ${winnerLabel}`
+        );
+        loadContests();
+        setTimeout(() => setContestStatus(null), 5000);
+      } else {
+        alert(data.error || dict.common.networkError);
+      }
+    } catch {
+      alert(dict.common.networkError);
+    } finally {
+      setContestLoading(false);
+    }
+  };
+
   const pendingPayouts = payouts.filter((p) => p.status === "PENDING");
   const totalPendingAmount = pendingPayouts.reduce((a, b) => a + parseFloat(b.amount || "0"), 0);
 
@@ -509,9 +551,21 @@ export default function AdminDashboard() {
                             {formatLocalizedDate(c.endTime, lang)}
                           </div>
                         </div>
-                        <span className="text-base font-black text-brand-green font-mono">
-                          ${formatLocalizedNumber(c.prizePool, lang)}
-                        </span>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-base font-black text-brand-green font-mono">
+                            ${formatLocalizedNumber(c.prizePool, lang)}
+                          </span>
+                          {c.status === "ACTIVE" && (
+                            <button
+                              type="button"
+                              disabled={contestLoading}
+                              onClick={() => handleResolveContest(c.id, c.title)}
+                              className="px-3 py-1.5 rounded-full bg-brand-gold hover:bg-amber-400 text-brand-text text-[11px] font-black transition-colors disabled:opacity-50 whitespace-nowrap"
+                            >
+                              {lang === "bn" ? "বিজয়ী ঘোষণা" : "Pick Winner"}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>

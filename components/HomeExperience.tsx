@@ -73,6 +73,13 @@ export default function HomeExperience({
     const params = new URLSearchParams(window.location.search);
     const q = params.get("q");
     const upload = params.get("upload");
+    const ref = params.get("ref")?.trim();
+    if (ref) {
+      try {
+        window.localStorage.setItem("picearnhub_ref", ref);
+        document.cookie = `picearnhub_ref=${encodeURIComponent(ref)}; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
+      } catch {}
+    }
     if (q) setSearchQuery(q);
     if (upload === "1") {
       if (sessionUser) setIsUploadModalOpen(true);

@@ -18,8 +18,17 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [referralCode, setReferralCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const savedRef = window.localStorage.getItem("picearnhub_ref") || "";
+      if (savedRef) setReferralCode(savedRef);
+    } catch {}
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -42,7 +51,12 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
         const regRes = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, password }),
+          body: JSON.stringify({
+            name,
+            email,
+            password,
+            referralCode: referralCode.trim() || undefined,
+          }),
         });
         const regData = await regRes.json();
         if (!regRes.ok) {
@@ -50,6 +64,10 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
           setLoading(false);
           return;
         }
+        try {
+          window.localStorage.removeItem("picearnhub_ref");
+          document.cookie = "picearnhub_ref=; path=/; max-age=0";
+        } catch {}
       }
 
       const signInRes = await signIn("credentials", {
@@ -169,6 +187,21 @@ export default function AuthModal({ isOpen, onClose, onAuthSuccess }: AuthModalP
               className="w-full bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-brand-text focus:border-brand-purple font-mono"
             />
           </div>
+
+          {mode === "REGISTER" && (
+            <div>
+              <label className="text-[11px] font-bold text-brand-muted block mb-1">
+                {lang === "bn" ? "রেফারেল কোড (ঐচ্ছিক)" : "Referral Code (Optional)"}
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. cmwk..."
+                value={referralCode}
+                onChange={(e) => setReferralCode(e.target.value)}
+                className="w-full bg-brand-bg border border-brand-border rounded-xl px-3 py-2 text-xs text-brand-text focus:border-brand-purple font-mono"
+              />
+            </div>
+          )}
 
           <button
             type="submit"

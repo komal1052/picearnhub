@@ -3,9 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { isEmailConfigured, sendPasswordResetEmail } from "@/lib/email";
 import { notifyPasswordResetAlert } from "@/lib/telegram";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "auth_forgot_password", 5, 15 * 60 * 1000);
+    if (rateLimited) return rateLimited;
+
     const { email } = await req.json();
     const cleanEmail = String(email || "").toLowerCase().trim();
     if (!cleanEmail) {

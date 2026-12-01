@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/password";
+import { creditReferralBonus, findReferrerId } from "@/lib/referral";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const rateLimited = enforceRateLimit(req, "auth_register", 8, 15 * 60 * 1000);
+    if (rateLimited) return rateLimited;
+
     const { name, email, password, referralCode } = await req.json();
 
     if (!email || !name || !password) {
@@ -23,14 +28,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    let referrerId: string | null = null;
-    if (referralCode && typeof referralCode === "string" && referralCode.trim()) {
-      const referrer = await prisma.user.findUnique({
-        where: { referralCode: referralCode.trim() },
-        select: { id: true },
-      });
-      if (referrer) referrerId = referrer.id;
-    }
+    const referrerId = await findReferrerId(prisma, referralCode);
 
     const newUser = await prisma.$transaction(async (tx) => {
       const created = await tx.user.create({
@@ -62,18 +60,7 @@ export async function POST(req: NextRequest) {
       });
 
       if (referrerId) {
-        await tx.user.update({
-          where: { id: referrerId },
-          data: { pointsBalance: { increment: 25 } },
-        });
-        await tx.pointTransaction.create({
-          data: {
-            userId: referrerId,
-            amount: 25,
-            reason: "REFERRAL_BONUS",
-            description: `Referral bonus for inviting ${created.name || created.email}`,
-          },
-        });
+        await creditReferralBonus(tx, referrerId, created.name || created.email);
       }
 
       return created;
