@@ -8,6 +8,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ShareButtons from "@/components/social/ShareButtons";
 import AdSlot from "@/components/ads/AdSlot";
+import NativeBannerSlot from "@/components/ads/NativeBannerSlot";
 import VotingGateModal from "@/components/modals/VotingGateModal";
 import DownloadQualityModal, { DownloadTierKey } from "@/components/modals/DownloadQualityModal";
 import AuthModal from "@/components/modals/AuthModal";
@@ -243,6 +244,8 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
             </div>
           </div>
         </div>
+
+        <NativeBannerSlot />
       </main>
 
       <SiteFooter />

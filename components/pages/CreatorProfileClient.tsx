@@ -14,6 +14,7 @@ import {
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import ShareButtons from "@/components/social/ShareButtons";
+import NativeBannerSlot from "@/components/ads/NativeBannerSlot";
 import { useLanguage } from "@/components/LanguageProvider";
 import { formatLocalizedDate, formatLocalizedNumber } from "@/lib/formatters";
 
@@ -130,6 +131,8 @@ export default function CreatorProfileClient({ creator }: { creator: any }) {
             />
           </div>
         </section>
+
+        <NativeBannerSlot />
 
         {/* Creator Photos Grid */}
         <section className="space-y-4">

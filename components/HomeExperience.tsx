@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import AdSlot from "@/components/ads/AdSlot";
+import NativeBannerSlot from "@/components/ads/NativeBannerSlot";
 import HeroSlider from "@/components/home/HeroSlider";
 import NoticesSidebar from "@/components/home/NoticesSidebar";
 import CategoryDiscovery from "@/components/home/CategoryDiscovery";
@@ -367,6 +368,8 @@ export default function HomeExperience({
               contests={contests}
               onJoinContest={(id) => openUploadForContest(id)}
             />
+
+            <NativeBannerSlot />
 
             <PhotoGallery
               photos={filteredPhotos}
