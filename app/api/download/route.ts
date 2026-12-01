@@ -22,8 +22,11 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // ২. যদি এক্সটার্নাল ইউআরএল হয় (সার্ভার দিয়ে ফেচ করে ব্রাউজারে এটাচমেন্ট হিসেবে পুশ করা)
-    const res = await fetch(imageUrl);
+    // ২. যদি এক্সটার্নাল বা রিলেটিভ ইউআরএল হয় (সার্ভার দিয়ে ফেচ করে ব্রাউজারে এটাচমেন্ট হিসেবে পুশ করা)
+    const resolvedFetchUrl = imageUrl.startsWith("/")
+      ? new URL(imageUrl, req.nextUrl.origin).toString()
+      : imageUrl;
+    const res = await fetch(resolvedFetchUrl);
     const arrayBuffer = await res.arrayBuffer();
 
     return new NextResponse(Buffer.from(arrayBuffer), {

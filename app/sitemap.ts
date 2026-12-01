@@ -66,13 +66,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       orderBy: { updatedAt: "desc" },
     });
 
-    photoRoutes = photos.map((p) => ({
-      url: `${baseUrl}/photos/${p.id}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly",
-      priority: 0.8,
-      images: p.imageUrl?.startsWith("http") ? [p.imageUrl] : undefined,
-    }));
+    photoRoutes = photos.map((p) => {
+      const img = p.imageUrl?.startsWith("http")
+        ? p.imageUrl
+        : p.imageUrl?.startsWith("/")
+        ? `${baseUrl}${p.imageUrl}`
+        : undefined;
+      return {
+        url: `${baseUrl}/photos/${p.id}`,
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.8,
+        images: img ? [img] : undefined,
+      };
+    });
   } catch {
     photoRoutes = [];
   }

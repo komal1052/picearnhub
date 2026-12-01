@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import PhotoDetailClient from "@/components/pages/PhotoDetailClient";
 
+function resolveAbsoluteImageUrl(imageUrl: string | null | undefined, siteUrl: string): string {
+  if (imageUrl?.startsWith("http")) return imageUrl;
+  if (imageUrl?.startsWith("/")) return `${siteUrl}${imageUrl}`;
+  return `${siteUrl}/logo.png`;
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const photo = await prisma.photo.findUnique({
@@ -15,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const siteUrl = process.env.NEXT_PUBLIC_APP_URL || "https://picearnhub.vercel.app";
   const title = `${photo.title} - ${photo.user.name || "Creator"} | PicEarnHub`;
   const description = `পিকআর্নহাবের লাইভ ফটো কনটেস্টে ${photo.user.name || "Creator"}-এর "${photo.title}" ছবিতে ভোট দিয়ে বিজয়ী হতে সাহায্য করুন।`;
-  const ogImage = photo.imageUrl?.startsWith("http") ? photo.imageUrl : `${siteUrl}/logo.png`;
+  const ogImage = resolveAbsoluteImageUrl(photo.imageUrl, siteUrl);
 
   return {
     title,
@@ -68,9 +74,7 @@ export default async function PhotoDetailPage({ params }: { params: Promise<{ id
     })
   );
 
-  const imageUrlForSchema = photo.imageUrl?.startsWith("http")
-    ? photo.imageUrl
-    : `${siteUrl}/logo.png`;
+  const imageUrlForSchema = resolveAbsoluteImageUrl(photo.imageUrl, siteUrl);
 
   const photoStructuredData = {
     "@context": "https://schema.org",
