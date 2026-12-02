@@ -406,7 +406,12 @@ export default function HomeExperience({
             <div className="lg:sticky lg:top-[104px] flex flex-col gap-4">
               {/* AD PLACEMENT 2: Dedicated 300x250 Adsterra Slot Below Leaderboard */}
               <div className="rounded-3xl bg-white border border-brand-border p-3 shadow-sm flex items-center justify-center overflow-hidden">
-                <AdSlot zoneId="32346376" width={300} height={250} />
+                <AdSlot
+                  zoneId="32346376_2"
+                  adKey={process.env.NEXT_PUBLIC_ADSTERRA_300x250_SECOND_KEY}
+                  width={300}
+                  height={250}
+                />
               </div>
 
               <ChampionBanner onJoinClick={() => openUploadForContest()} />
