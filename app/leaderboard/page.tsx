@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { prisma, withDbRetry } from "@/lib/prisma";
 import LeaderboardClient from "@/components/pages/LeaderboardClient";
 
 export const metadata: Metadata = {
@@ -9,23 +9,25 @@ export const metadata: Metadata = {
   alternates: { canonical: "/leaderboard" },
 };
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function LeaderboardPage() {
-  const users = await prisma.user.findMany({
-    select: {
-      id: true,
-      name: true,
-      avatarUrl: true,
-      image: true,
-      badge: true,
-      location: true,
-      photos: {
-        where: { status: "APPROVED" },
-        select: { voteCount: true },
+  const users = await withDbRetry(() =>
+    prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        avatarUrl: true,
+        image: true,
+        badge: true,
+        location: true,
+        photos: {
+          where: { status: "APPROVED" },
+          select: { voteCount: true },
+        },
       },
-    },
-  });
+    })
+  );
 
   const rankedCreators = users
     .map((u) => {
