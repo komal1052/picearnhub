@@ -404,13 +404,16 @@ export default function HomeExperience({
 
             {/* Sticky Lower Sidebar: Ad Placement 2 + Champion CTA stay visible along long gallery */}
             <div className="lg:sticky lg:top-[104px] flex flex-col gap-4">
-              {/* AD PLACEMENT 2: Dedicated 300x250 Adsterra Slot Below Leaderboard */}
+              {/* AD PLACEMENT 2: Dedicated 160x300 Adsterra Slot Below Leaderboard */}
               <div className="rounded-3xl bg-white border border-brand-border p-3 shadow-sm flex items-center justify-center overflow-hidden">
                 <AdSlot
-                  zoneId="32346376_2"
-                  adKey={process.env.NEXT_PUBLIC_ADSTERRA_300x250_SECOND_KEY}
-                  width={300}
-                  height={250}
+                  zoneId="a07b999d42732ee183bea5ceec3fb2a4"
+                  adKey={
+                    process.env.NEXT_PUBLIC_ADSTERRA_160x300_KEY ||
+                    "a07b999d42732ee183bea5ceec3fb2a4"
+                  }
+                  width={160}
+                  height={300}
                 />
               </div>
 
