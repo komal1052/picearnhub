@@ -23,6 +23,7 @@ import ProfileEditModal from "@/components/modals/ProfileEditModal";
 import { AllCategoriesModal, NoticesModal, ProofLightboxModal } from "@/components/modals/InfoModals";
 import { useLanguage } from "@/components/LanguageProvider";
 import { resolveDownloadImageUrl } from "@/lib/formatters";
+import { triggerSponsorDirectLink } from "@/lib/ads";
 
 interface HomeExperienceProps {
   contests: any[];
@@ -110,15 +111,6 @@ export default function HomeExperience({
     if (!photo) return "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=1200&h=675&fit=crop";
     if (photo.imageUrl) return photo.imageUrl;
     return "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=1200&h=675&fit=crop";
-  };
-
-  const triggerAdsterraDirectLink = () => {
-    const directLink =
-      process.env.NEXT_PUBLIC_ADSTERRA_DIRECT_LINK ||
-      "https://asiafilm.org/4/2a484ad42c374471ff9da78604cdb7d8";
-    if (directLink) {
-      window.open(directLink, "_blank", "noopener,noreferrer");
-    }
   };
 
   const openUploadForContest = (contestId?: string) => {
@@ -458,7 +450,7 @@ export default function HomeExperience({
         photo={votingPhoto}
         pointsBalance={currentPoints}
         onClose={() => setVotingPhoto(null)}
-        onTriggerAdLink={triggerAdsterraDirectLink}
+        onTriggerAdLink={triggerSponsorDirectLink}
         onConfirmVote={handleConfirmVote}
       />
 
@@ -467,7 +459,7 @@ export default function HomeExperience({
         pointsBalance={currentPoints}
         isSignedIn={Boolean(sessionUser)}
         onClose={() => setDownloadPhoto(null)}
-        onTriggerAdLink={triggerAdsterraDirectLink}
+        onTriggerAdLink={triggerSponsorDirectLink}
         onExecuteDownload={handleExecuteDownload}
       />
 

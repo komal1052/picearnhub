@@ -14,6 +14,7 @@ import DownloadQualityModal, { DownloadTierKey } from "@/components/modals/Downl
 import AuthModal from "@/components/modals/AuthModal";
 import { useLanguage } from "@/components/LanguageProvider";
 import { formatLocalizedNumber, resolveDownloadImageUrl } from "@/lib/formatters";
+import { triggerSponsorDirectLink } from "@/lib/ads";
 
 export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any }) {
   const { lang, dict } = useLanguage();
@@ -36,13 +37,6 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
       : typeof sessionUser?.pointsBalance === "number"
       ? sessionUser.pointsBalance
       : 0;
-
-  const triggerAdsterraDirectLink = () => {
-    const directLink =
-      process.env.NEXT_PUBLIC_ADSTERRA_DIRECT_LINK ||
-      "https://asiafilm.org/4/2a484ad42c374471ff9da78604cdb7d8";
-    if (directLink) window.open(directLink, "_blank", "noopener,noreferrer");
-  };
 
   const handleConfirmVote = async (_p: any, skipWithPoints: boolean) => {
     const res = await fetch(`/api/photos/${photo.id}/vote`, {
@@ -254,7 +248,7 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
         photo={votingOpen ? photo : null}
         pointsBalance={currentPoints}
         onClose={() => setVotingOpen(false)}
-        onTriggerAdLink={triggerAdsterraDirectLink}
+        onTriggerAdLink={triggerSponsorDirectLink}
         onConfirmVote={handleConfirmVote}
       />
 
@@ -263,7 +257,7 @@ export default function PhotoDetailClient({ initialPhoto }: { initialPhoto: any 
         pointsBalance={currentPoints}
         isSignedIn={Boolean(sessionUser)}
         onClose={() => setDownloadOpen(false)}
-        onTriggerAdLink={triggerAdsterraDirectLink}
+        onTriggerAdLink={triggerSponsorDirectLink}
         onExecuteDownload={handleExecuteDownload}
       />
 

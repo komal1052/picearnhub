@@ -11,6 +11,7 @@ import {
 import { PHOTO_CATEGORIES } from "../lib/categories";
 import { isBlobUrl, processAndStorePhoto } from "../lib/storage";
 import { checkRateLimit } from "../lib/rate-limit";
+import { pickNextSponsorDirectLink } from "../lib/ads";
 
 test("password hashing produces unique scrypt salts and verifies both scrypt and legacy plaintext", () => {
   const hash1 = hashPassword("SecretPass#123");
@@ -110,4 +111,14 @@ test("checkRateLimit enforces quota within window and resets after expiry", () =
   assert.equal(r3.allowed, false);
   assert.ok(r3.retryAfterSec >= 58);
   assert.equal(rAfter.allowed, true);
+});
+
+test("pickNextSponsorDirectLink rotates evenly between Adsterra and Monetag", () => {
+  const first = pickNextSponsorDirectLink();
+  const second = pickNextSponsorDirectLink();
+  const third = pickNextSponsorDirectLink();
+
+  assert.notEqual(first, second);
+  assert.equal(third, first);
+  assert.ok(second.includes("uplcm.com/4/12400472") || first.includes("uplcm.com/4/12400472"));
 });
