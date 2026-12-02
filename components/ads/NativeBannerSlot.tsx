@@ -40,18 +40,15 @@ export default function NativeBannerSlot() {
   return (
     <section
       aria-label={dict.sidebar.adLabel}
-      className="w-full max-w-[540px] mx-auto bg-white border border-brand-border rounded-2xl p-2.5 md:p-3 shadow-xs overflow-hidden"
+      className="w-full bg-white border border-brand-border rounded-3xl p-3 md:p-3.5 shadow-xs overflow-hidden"
     >
-      <div className="flex items-center justify-between mb-1.5 px-1">
+      <div className="flex items-center justify-between mb-2 px-1">
         <span className="text-[10px] uppercase tracking-wider text-brand-muted font-bold">
           {dict.sidebar.adLabel}
         </span>
       </div>
-      <div
-        ref={hostRef}
-        className="w-full min-h-[72px] max-h-[260px] overflow-hidden [&_*]:max-w-full [&_img]:max-h-[110px] [&_img]:object-cover"
-      >
-        <div id={`container-${NATIVE_BANNER_KEY}`} />
+      <div ref={hostRef} className="w-full min-h-[84px] overflow-hidden">
+        <div id={`container-${NATIVE_BANNER_KEY}`} className="w-full" />
       </div>
     </section>
   );

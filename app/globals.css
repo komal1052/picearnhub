@@ -57,3 +57,25 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Force Adsterra Native Banner to span full content column cleanly at compact height */
+#container-8864f50d3d19f880a5820ae6f48375d9,
+#container-8864f50d3d19f880a5820ae6f48375d9 > div {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+#container-8864f50d3d19f880a5820ae6f48375d9 img {
+  width: 100% !important;
+  height: 92px !important;
+  object-fit: cover !important;
+  border-radius: 12px !important;
+}
+
+#container-8864f50d3d19f880a5820ae6f48375d9 a,
+#container-8864f50d3d19f880a5820ae6f48375d9 p,
+#container-8864f50d3d19f880a5820ae6f48375d9 span {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
