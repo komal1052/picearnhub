@@ -403,3 +403,29 @@ model PayoutProof {
 
   @@index([createdAt])
 }
+
+model PageVisit {
+  id          String   @id @default(cuid())
+  path        String
+  visitorId   String
+  source      String   @default("Direct")
+  referrer    String?
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  refCode     String?
+  country     String?
+  city        String?
+  deviceType  String   @default("Desktop")
+  browser     String?
+  os          String?
+  isBot       Boolean  @default(false)
+  userAgent   String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([path, createdAt])
+  @@index([source, createdAt])
+  @@index([visitorId])
+}

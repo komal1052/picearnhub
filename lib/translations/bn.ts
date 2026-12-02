@@ -330,6 +330,7 @@ export const bn = {
       tabPayouts: "উইথড্র রিকোয়েস্টসমূহ",
       tabNotices: "লাইভ নোটিশ প্রকাশ",
       tabProofs: "পেমেন্ট প্রুফ আপলোড",
+      tabTraffic: "ট্রাফিক ও ভিজিটর",
     },
     faq: {
       badge: "সাধারণ জিজ্ঞাসা ও সাহায্য (FAQ)",

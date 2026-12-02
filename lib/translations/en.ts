@@ -330,6 +330,7 @@ export const en = {
       tabPayouts: "Withdrawal Requests",
       tabNotices: "Live Notices",
       tabProofs: "Payment Proofs",
+      tabTraffic: "Traffic & Visitors",
     },
     faq: {
       badge: "Frequently Asked Questions",

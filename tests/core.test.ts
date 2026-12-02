@@ -12,6 +12,7 @@ import { PHOTO_CATEGORIES } from "../lib/categories";
 import { isBlobUrl, processAndStorePhoto } from "../lib/storage";
 import { checkRateLimit } from "../lib/rate-limit";
 import { pickNextSponsorDirectLink } from "../lib/ads";
+import { classifyTrafficSource, parseUserAgent, sanitizePath } from "../lib/traffic";
 
 test("password hashing produces unique scrypt salts and verifies both scrypt and legacy plaintext", () => {
   const hash1 = hashPassword("SecretPass#123");
@@ -121,4 +122,35 @@ test("pickNextSponsorDirectLink rotates evenly between Adsterra and Monetag", ()
   assert.notEqual(first, second);
   assert.equal(third, first);
   assert.ok(second.includes("uplcm.com/4/12400472") || first.includes("uplcm.com/4/12400472"));
+});
+
+test("traffic analytics helpers classify sources, parse devices, and sanitize paths", () => {
+  assert.equal(
+    classifyTrafficSource({ utmSource: "fb", referrer: "https://google.com" }),
+    "Facebook"
+  );
+  assert.equal(
+    classifyTrafficSource({ referrer: "https://l.facebook.com/l.php?u=1", siteHost: "picearnhub.vercel.app" }),
+    "Facebook"
+  );
+  assert.equal(
+    classifyTrafficSource({ referrer: "https://picearnhub.vercel.app/contests", refCode: "KM123", siteHost: "picearnhub.vercel.app" }),
+    "Referral Link"
+  );
+  assert.equal(classifyTrafficSource({}), "Direct");
+
+  const mobile = parseUserAgent(
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36"
+  );
+  assert.equal(mobile.deviceType, "Mobile");
+  assert.equal(mobile.browser, "Chrome");
+  assert.equal(mobile.os, "Android");
+  assert.equal(mobile.isBot, false);
+
+  const bot = parseUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)");
+  assert.equal(bot.deviceType, "Bot");
+  assert.equal(bot.isBot, true);
+
+  assert.equal(sanitizePath("photos/123?utm_source=fb"), "/photos/123");
+  assert.equal(sanitizePath(""), "/");
 });

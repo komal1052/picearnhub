@@ -21,9 +21,11 @@ import {
   Camera,
   Users,
   Trash2,
+  Activity,
 } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
+import AdminTrafficPanel from "@/components/admin/AdminTrafficPanel";
 import { useLanguage } from "@/components/LanguageProvider";
 import { formatLocalizedDate, formatLocalizedNumber } from "@/lib/formatters";
 
@@ -33,7 +35,7 @@ export default function AdminDashboard() {
   const isAdmin = (session?.user as any)?.role === "ADMIN";
 
   const [activeTab, setActiveTab] = useState<
-    "CONTESTS" | "PHOTOS" | "USERS" | "PAYOUTS" | "NOTICES" | "PROOFS"
+    "CONTESTS" | "PHOTOS" | "USERS" | "PAYOUTS" | "NOTICES" | "PROOFS" | "TRAFFIC"
   >("CONTESTS");
 
   const [noticeTitle, setNoticeTitle] = useState("");
@@ -413,6 +415,7 @@ export default function AdminDashboard() {
                 },
                 { id: "NOTICES" as const, label: dict.pages.admin.tabNotices, icon: Megaphone },
                 { id: "PROOFS" as const, label: dict.pages.admin.tabProofs, icon: ImageIcon },
+                { id: "TRAFFIC" as const, label: dict.pages.admin.tabTraffic, icon: Activity },
               ].map((t) => {
                 const Icon = t.icon;
                 return (
@@ -888,6 +891,8 @@ export default function AdminDashboard() {
                 </form>
               </div>
             )}
+
+            {activeTab === "TRAFFIC" && <AdminTrafficPanel lang={lang} />}
           </>
         )}
       </main>
