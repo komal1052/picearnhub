@@ -138,6 +138,15 @@ export default function RootLayout({
     <html lang="bn" className={`scroll-smooth ${hindSiliguri.variable}`}>
       <head>
         <script
+          async
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-P9RJR5P9"
+        />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+          }}
+        />
+        <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
