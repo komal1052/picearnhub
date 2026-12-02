@@ -139,11 +139,11 @@ export default function RootLayout({
       <head>
         <script
           async
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-P9RJR5P9"
+          src="https://www.googletagmanager.com/gtag/js?id=G-VKT6979D6V"
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date());`,
+            __html: `window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-VKT6979D6V');`,
           }}
         />
         <script
