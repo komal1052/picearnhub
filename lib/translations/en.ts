@@ -200,6 +200,8 @@ export const en = {
   champion: {
     title: "Value Your Talent!",
     subtitle: "Win exciting prizes and real cash",
+    perk1: "Free Entry • Daily & Monthly Contests",
+    perk2: "Direct bKash & Nagad Payouts",
     btn: "Join Now →",
   },
   mobileNav: {
