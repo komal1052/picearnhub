@@ -43,6 +43,28 @@
       script.setAttribute("data-cfasync", "false");
       script.src = "https://bicea.org/22/" + safeKey;
       document.body.appendChild(script);
+
+      // Fit oversized fallback creatives cleanly inside narrow containers (e.g. 160x300)
+      var fitCheckCount = 0;
+      var fitTimer = window.setInterval(function () {
+        fitCheckCount += 1;
+        var children = document.body.children;
+        for (var i = 0; i < children.length; i++) {
+          var el = children[i];
+          if (el.tagName === "SCRIPT") continue;
+          var elW = el.offsetWidth || parseInt(el.getAttribute("width") || "0", 10);
+          if (elW > safeW + 4) {
+            var scale = safeW / elW;
+            el.style.transform = "scale(" + scale.toFixed(4) + ")";
+            el.style.transformOrigin = "center center";
+            window.clearInterval(fitTimer);
+            return;
+          }
+        }
+        if (fitCheckCount >= 16) {
+          window.clearInterval(fitTimer);
+        }
+      }, 250);
     })();
   </script>
 </body>

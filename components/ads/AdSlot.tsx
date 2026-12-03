@@ -23,7 +23,7 @@ export default function AdSlot({
 
   return (
     <div className="flex flex-col items-center justify-center overflow-hidden my-1 w-full">
-      <span className="text-[10px] uppercase tracking-wider text-brand-muted font-bold mb-1.5">
+      <span className="text-[9px] uppercase tracking-wider text-brand-muted font-bold mb-1.5 text-center leading-tight">
         {dict.sidebar.adLabel}
       </span>
       <div

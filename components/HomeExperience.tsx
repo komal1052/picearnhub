@@ -402,10 +402,10 @@ export default function HomeExperience({
 
             <LeaderboardWidget creators={leaderboardCreators} />
 
-            {/* Sticky Lower Sidebar: Ad Placement 2 + Champion CTA stay visible along long gallery */}
-            <div className="lg:sticky lg:top-[104px] flex flex-col gap-4">
-              {/* AD PLACEMENT 2: Dedicated 160x300 Adsterra Slot Below Leaderboard */}
-              <div className="rounded-3xl bg-white border border-brand-border p-3 shadow-sm flex items-center justify-center overflow-hidden">
+            {/* Sticky Lower Sidebar: Compact 160x300 Ad + Champion CTA paired side-by-side */}
+            <div className="lg:sticky lg:top-[104px] grid grid-cols-1 sm:grid-cols-[186px_1fr] lg:grid-cols-1 xl:grid-cols-[186px_1fr] gap-4 items-stretch">
+              {/* AD PLACEMENT 2: Snug 160x300 Adsterra Slot */}
+              <div className="w-fit mx-auto sm:w-full lg:w-fit lg:mx-auto xl:w-full rounded-3xl bg-white border border-brand-border p-2.5 shadow-sm flex items-center justify-center overflow-hidden">
                 <AdSlot
                   zoneId="a07b999d42732ee183bea5ceec3fb2a4"
                   adKey={
@@ -417,7 +417,10 @@ export default function HomeExperience({
                 />
               </div>
 
-              <ChampionBanner onJoinClick={() => openUploadForContest()} />
+              <ChampionBanner
+                onJoinClick={() => openUploadForContest()}
+                className="h-full"
+              />
             </div>
           </aside>
         </div>
