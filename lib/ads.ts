@@ -8,13 +8,18 @@ let rotationIndex = 0;
  * Alternates 50/50 between Adsterra and Monetag direct links so each
  * vote/download gate opens a single sponsor tab while balancing both networks.
  */
+export function getMonetagDirectLink(): string {
+  return (
+    process.env.NEXT_PUBLIC_MONETAG_DIRECT_LINK?.trim() ||
+    DEFAULT_MONETAG_DIRECT_LINK
+  );
+}
+
 export function getSponsorDirectLinks(): string[] {
   const adsterra =
     process.env.NEXT_PUBLIC_ADSTERRA_DIRECT_LINK?.trim() ||
     DEFAULT_ADSTERRA_DIRECT_LINK;
-  const monetag =
-    process.env.NEXT_PUBLIC_MONETAG_DIRECT_LINK?.trim() ||
-    DEFAULT_MONETAG_DIRECT_LINK;
+  const monetag = getMonetagDirectLink();
 
   return [adsterra, monetag].filter(Boolean);
 }

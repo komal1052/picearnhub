@@ -25,10 +25,25 @@
       var safeKey = /^[a-f0-9]{16,64}$/i.test(rawKey)
         ? rawKey
         : "2dfcfc831a8670105e30534ff730ad9c";
+      var slot = params.get("slot") || safeKey;
       var w = parseInt(params.get("w") || "300", 10);
       var h = parseInt(params.get("h") || "250", 10);
       var safeW = Number.isFinite(w) && w >= 120 && w <= 728 ? w : 300;
       var safeH = Number.isFinite(h) && h >= 50 && h <= 600 ? h : 250;
+      var notified = false;
+
+      function notifyParent(status) {
+        if (notified || window.parent === window) return;
+        notified = true;
+        try {
+          window.parent.postMessage(
+            { type: "PICEARNHUB_AD_STATUS", slot: slot, key: safeKey, status: status },
+            window.location.origin
+          );
+        } catch (e) {
+          // ignore postMessage errors
+        }
+      }
 
       window.atOptions = {
         key: safeKey,
@@ -42,27 +57,35 @@
       script.type = "text/javascript";
       script.setAttribute("data-cfasync", "false");
       script.src = "https://bicea.org/22/" + safeKey;
+      script.onerror = function () {
+        notifyParent("empty");
+      };
       document.body.appendChild(script);
 
-      // Fit oversized fallback creatives cleanly inside narrow containers (e.g. 160x300)
-      var fitCheckCount = 0;
-      var fitTimer = window.setInterval(function () {
-        fitCheckCount += 1;
+      // Detect rendered ad creative and auto-scale oversized creatives inside narrow slots
+      var checkCount = 0;
+      var checkTimer = window.setInterval(function () {
+        checkCount += 1;
         var children = document.body.children;
         for (var i = 0; i < children.length; i++) {
           var el = children[i];
-          if (el.tagName === "SCRIPT") continue;
+          if (el.tagName === "SCRIPT" || el.tagName === "STYLE") continue;
           var elW = el.offsetWidth || parseInt(el.getAttribute("width") || "0", 10);
-          if (elW > safeW + 4) {
-            var scale = safeW / elW;
-            el.style.transform = "scale(" + scale.toFixed(4) + ")";
-            el.style.transformOrigin = "center center";
-            window.clearInterval(fitTimer);
+          var elH = el.offsetHeight || parseInt(el.getAttribute("height") || "0", 10);
+          if (elW >= 24 && elH >= 24) {
+            if (elW > safeW + 4) {
+              var scale = safeW / elW;
+              el.style.transform = "scale(" + scale.toFixed(4) + ")";
+              el.style.transformOrigin = "center center";
+            }
+            notifyParent("loaded");
+            window.clearInterval(checkTimer);
             return;
           }
         }
-        if (fitCheckCount >= 16) {
-          window.clearInterval(fitTimer);
+        if (checkCount >= 14) {
+          window.clearInterval(checkTimer);
+          notifyParent("empty");
         }
       }, 250);
     })();
