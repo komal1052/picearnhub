@@ -53,7 +53,7 @@ export default function AdminDashboard() {
 
   const [contestTitle, setContestTitle] = useState("");
   const [contestTier, setContestTier] = useState<"HOURLY_24" | "WEEKLY_7D" | "MONTHLY_30D">("HOURLY_24");
-  const [contestPrize, setContestPrize] = useState("5.00");
+  const [contestPrize, setContestPrize] = useState("2.50");
   const [contestAllowAi, setContestAllowAi] = useState(true);
   const [contestStatus, setContestStatus] = useState<string | null>(null);
   const [contestLoading, setContestLoading] = useState(false);
@@ -470,9 +470,9 @@ export default function AdminDashboard() {
                           onChange={(e) => {
                             const tier = e.target.value as any;
                             setContestTier(tier);
-                            if (tier === "HOURLY_24") setContestPrize("5.00");
-                            if (tier === "WEEKLY_7D") setContestPrize("25.00");
-                            if (tier === "MONTHLY_30D") setContestPrize("100.00");
+                            if (tier === "HOURLY_24") setContestPrize("2.50");
+                            if (tier === "WEEKLY_7D") setContestPrize("5.00");
+                            if (tier === "MONTHLY_30D") setContestPrize("25.00");
                           }}
                           className="w-full bg-brand-bg border border-brand-border rounded-xl px-3.5 py-2.5 text-xs"
                         >

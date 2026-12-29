@@ -22,7 +22,7 @@ export default function TermsPage() {
           },
           {
             title: "৩. প্রাইজমানি ও উইথড্র পলিসি",
-            desc: "কনটেস্টে বিজয়ী হলে প্রাইজমানি সরাসরি ওয়ালেটে জমা হবে। সর্বনিম্ন $১০ USD বিকাশ, নগদ, রকেট বা স্ক্রিলে উইথড্র করা যাবে।",
+            desc: "কনটেস্টে বিজয়ী হলে প্রাইজমানি সরাসরি ওয়ালেটে জমা হবে। সর্বনিম্ন $২.৫০ USD (৳৩০০) বিকাশ, নগদ, রকেট বা স্ক্রিলে উইথড্র করা যাবে।",
           },
           {
             title: "৪. এআই (AI) আর্ট সংক্রান্ত নীতিমালা",
@@ -44,7 +44,7 @@ export default function TermsPage() {
           },
           {
             title: "3. Prize Money & Withdrawals",
-            desc: "Contest winnings are credited to your PicEarnHub wallet. Minimum withdrawal is $10 USD via bKash, Nagad, Rocket, or Skrill after admin verification.",
+            desc: "Contest winnings are credited to your PicEarnHub wallet. Minimum withdrawal is $2.50 USD via bKash, Nagad, Rocket, or Skrill after admin verification.",
           },
           {
             title: "4. AI-Generated Artwork Disclosure",

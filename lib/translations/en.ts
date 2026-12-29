@@ -56,7 +56,7 @@ export const en = {
     rewards: "Rewards",
     faq: "FAQ",
     contact: "Contact",
-    activeContestTag: "24h Flash Contest Active",
+    activeContestTag: "Free Registration Open Until Jan 10",
   },
   discovery: {
     heading: "Explore Photography",
@@ -274,7 +274,7 @@ export const en = {
       noTransactions: "No wallet transactions yet.",
       withdrawModalTitle: "Withdraw Earnings",
       currentBalance: "Current Balance",
-      minWithdraw: "Min $10.00",
+      minWithdraw: "Min $2.50",
       selectMethod: "Select Payment Gateway",
       skrillEmailLabel: "Skrill Email Address",
       mobileAccountLabel: "Mobile Wallet Number",

@@ -38,7 +38,7 @@ export default function ProfilePage() {
   const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [withdrawGateway, setWithdrawGateway] = useState<"BKASH" | "NAGAD" | "ROCKET" | "SKRILL">("BKASH");
   const [accountNumber, setAccountNumber] = useState("");
-  const [withdrawAmount, setWithdrawAmount] = useState("10.00");
+  const [withdrawAmount, setWithdrawAmount] = useState("2.50");
   const [withdrawStatus, setWithdrawStatus] = useState<string | null>(null);
   const [withdrawLoading, setWithdrawLoading] = useState(false);
 
@@ -71,7 +71,7 @@ export default function ProfilePage() {
 
   const handleWithdrawSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (parseFloat(withdrawAmount) < 10) {
+    if (parseFloat(withdrawAmount) < 2.5) {
       alert(dict.pages.profile.minWithdraw);
       return;
     }
@@ -482,7 +482,7 @@ export default function ProfilePage() {
                   </label>
                   <input
                     type="number"
-                    min="10"
+                    min="2.5"
                     step="0.01"
                     required
                     value={withdrawAmount}
@@ -493,7 +493,7 @@ export default function ProfilePage() {
 
                 <button
                   type="submit"
-                  disabled={withdrawLoading || Number(user.walletBalance || 0) < 10}
+                  disabled={withdrawLoading || Number(user.walletBalance || 0) < 2.5}
                   className="w-full py-3 rounded-full bg-brand-green hover:bg-emerald-600 disabled:opacity-50 text-white font-bold text-xs flex items-center justify-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />

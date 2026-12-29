@@ -56,7 +56,7 @@ export const bn = {
     rewards: "রিওয়ার্ড",
     faq: "সাধারণ জিজ্ঞাসা",
     contact: "যোগাযোগ",
-    activeContestTag: "২৪ ঘণ্টার ফ্ল্যাশ কনটেস্ট চলছে",
+    activeContestTag: "১০ জানুয়ারি পর্যন্ত ফ্রি রেজিস্ট্রেশন চলছে",
   },
   discovery: {
     heading: "ফটোগ্রাফি এক্সপ্লোর করুন",
@@ -274,7 +274,7 @@ export const bn = {
       noTransactions: "এখনো কোনো লেনদেন হয়নি।",
       withdrawModalTitle: "টাকা উত্তোলন (Withdraw Earnings)",
       currentBalance: "বর্তমান ব্যালেন্স",
-      minWithdraw: "সর্বনিম্ন $১০.০০",
+      minWithdraw: "সর্বনিম্ন $২.৫০ (৳৩০০)",
       selectMethod: "পেমেন্ট মেথড বেছে নিন",
       skrillEmailLabel: "স্ক্রিল ইমেইল ঠিকানা",
       mobileAccountLabel: "মোবাইল একাউন্ট নম্বর",

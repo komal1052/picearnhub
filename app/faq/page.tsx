@@ -19,7 +19,7 @@ export default function FAQPage() {
           },
           {
             q: "পুরস্কারের টাকা কীভাবে বিকাশ বা নগদে ক্যাশআউট করব?",
-            a: "কনটেস্টে বিজয়ী হলে প্রাইজমানি সরাসরি আপনার ওয়ালেটে জমা হবে। প্রোফাইল পেজে গিয়ে 'টাকা তুলুন' বাটনে ক্লিক করে বিকাশ, নগদ, রকেট বা স্ক্রিল মাধ্যমে রিকোয়েস্ট পাঠাতে পারবেন। সর্বনিম্ন উইথড্র $১০ USD।",
+            a: "কনটেস্টে বিজয়ী হলে প্রাইজমানি সরাসরি আপনার ওয়ালেটে জমা হবে। প্রোফাইল পেজে গিয়ে 'টাকা তুলুন' বাটনে ক্লিক করে বিকাশ, নগদ, রকেট বা স্ক্রিল মাধ্যমে রিকোয়েস্ট পাঠাতে পারবেন। সর্বনিম্ন উইথড্র $২.৫০ USD (৳৩০০)।",
             icon: Wallet,
           },
           {
@@ -51,7 +51,7 @@ export default function FAQPage() {
           },
           {
             q: "How do I withdraw my prize earnings?",
-            a: "Contest prizes are credited directly to your PicEarnHub wallet. Visit your Profile page and click 'Withdraw Earnings' to request payouts via bKash, Nagad, Rocket, or Skrill (minimum $10 USD).",
+            a: "Contest prizes are credited directly to your PicEarnHub wallet. Visit your Profile page and click 'Withdraw Earnings' to request payouts via bKash, Nagad, Rocket, or Skrill (minimum $2.50 USD).",
             icon: Wallet,
           },
           {

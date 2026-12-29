@@ -17,8 +17,8 @@ export async function POST(req: NextRequest) {
     const { amount, gateway, accountDetails } = await req.json();
     const numericAmount = Number(amount);
 
-    if (!numericAmount || Number.isNaN(numericAmount) || numericAmount < 10) {
-      return NextResponse.json({ error: "সর্বনিম্ন উইথড্র পরিমাণ $১০.০০ USD।" }, { status: 400 });
+    if (!numericAmount || Number.isNaN(numericAmount) || numericAmount < 2.5) {
+      return NextResponse.json({ error: "সর্বনিম্ন উইথড্র পরিমাণ $২.৫০ USD (৳৩০০)।" }, { status: 400 });
     }
 
     if (!ALLOWED_GATEWAYS.includes(gateway)) {

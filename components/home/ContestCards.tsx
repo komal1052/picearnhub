@@ -16,21 +16,21 @@ export default function ContestCards({ contests, onJoinContest }: ContestCardsPr
   const c24 = contests.find((c) => c.tier === "HOURLY_24") || {
     id: "24h",
     title: lang === "bn" ? "সেরা প্রাকৃতিক ছবি প্রতিযোগিতা" : "24 Hours Nature Contest",
-    prizePool: 5,
+    prizePool: 2.5,
     endTime: new Date(Date.now() + 18 * 3600 * 1000).toISOString(),
     _count: { entries: 0 },
   };
   const c7 = contests.find((c) => c.tier === "WEEKLY_7D") || {
     id: "7d",
     title: lang === "bn" ? "বাংলার সৌন্দর্য্য কনটেস্ট" : "7 Days Beauty of Bengal Contest",
-    prizePool: 25,
+    prizePool: 5,
     endTime: new Date(Date.now() + 5 * 24 * 3600 * 1000).toISOString(),
     _count: { entries: 0 },
   };
   const c30 = contests.find((c) => c.tier === "MONTHLY_30D") || {
     id: "30d",
     title: lang === "bn" ? "বিশ্ব ভ্রমণ ফটোগ্রাফি কনটেস্ট" : "30 Days Global Travel Contest",
-    prizePool: 100,
+    prizePool: 25,
     endTime: new Date(Date.now() + 24 * 24 * 3600 * 1000).toISOString(),
     _count: { entries: 0 },
   };
@@ -77,8 +77,14 @@ export default function ContestCards({ contests, onJoinContest }: ContestCardsPr
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {cards.map(({ contest, tierLabel, icon: Icon, gradient, coverImg }) => {
-          const prizeBdt = Math.round(Number(contest.prizePool || 0) * 120);
+          const prizeUsd = Number(contest.prizePool || 0);
+          const prizeBdt = Math.round(prizeUsd * 120);
+          const formattedUsd = Number.isInteger(prizeUsd)
+            ? prizeUsd.toFixed(0)
+            : prizeUsd.toFixed(2);
           const participants = contest._count?.entries ?? 0;
+          const isUpcoming =
+            contest.startTime && new Date(contest.startTime).getTime() > Date.now();
 
           return (
             <div
@@ -108,12 +114,16 @@ export default function ContestCards({ contests, onJoinContest }: ContestCardsPr
                   <span className="text-sm font-black">
                     {lang === "bn"
                       ? `৳${formatLocalizedNumber(prizeBdt, "bn")} ${dict.common.taka}`
-                      : `$${Number(contest.prizePool || 0).toFixed(0)} ${dict.common.usd}`}
+                      : `$${formattedUsd} ${dict.common.usd}`}
                   </span>
                 </div>
 
                 <p className="text-[10px] text-white/85">
-                  {dict.contests.endsLabel} {formatLocalizedDate(contest.endTime, lang)}
+                  {isUpcoming
+                    ? lang === "bn"
+                      ? `কনটেস্ট শুরু: ${formatLocalizedDate(contest.startTime, lang)}`
+                      : `Starts: ${formatLocalizedDate(contest.startTime, lang)}`
+                    : `${dict.contests.endsLabel} ${formatLocalizedDate(contest.endTime, lang)}`}
                 </p>
               </div>
 
